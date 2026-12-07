@@ -547,7 +547,10 @@
         <select id="studio-prop"></select>
       </div>
       <span class="fx-glyph" aria-hidden="true">fx</span>
-      <input type="text" id="studio-formula" class="studio-formula" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="studio-result">
+      <div class="studio-input">
+        <input type="text" id="studio-formula" class="studio-formula" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="studio-suggest" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="studio-result">
+        <ul class="studio-suggest" id="studio-suggest" role="listbox" aria-label="Suggestions" hidden></ul>
+      </div>
       <div class="studio-actions">
         <button type="button" class="btn btn-small btn-solid" id="studio-apply">Apply</button>
         <button type="button" class="btn btn-small btn-solid" id="studio-run">Run</button>
@@ -567,6 +570,7 @@
   const tryBox = $('#studio-try', bar);
   const applyButton = $('#studio-apply', bar);
   const runButton = $('#studio-run', bar);
+  const suggestList = $('#studio-suggest', bar);
 
   const KIND_NAMES = { label: 'label', hash: 'hash', gallery: 'gallery', button: 'button', app: 'the app' };
   Object.values(CONTROLS).forEach((c) => {
@@ -654,6 +658,7 @@
   }
 
   function renderBar() {
+    closeSuggest();
     const p = currentProp();
     controlSelect.value = current.control;
     propSelect.value = current.prop;
@@ -740,12 +745,315 @@
   $('#studio-reset', bar).addEventListener('click', resetApp);
   $('#studio-close', bar).addEventListener('click', () => close());
 
-  let checkTimer;
-  input.addEventListener('input', () => {
+  /* ── Suggestions while typing, like IntelliSense ──────────────────────── */
+
+  // Signature and one line per function. The third item marks behaviour
+  // functions, which are only offered where they can run (OnSelect).
+  const DOCS = {
+    If: ['If(condition, result, [condition2, result2, …], [else])', 'the result of the first condition that is true'],
+    Switch: ['Switch(value, match, result, [match2, result2, …], [default])', 'the result for the first match of the value'],
+    And: ['And(logical, logical, …)', 'true if every argument is true; also a && b'],
+    Or: ['Or(logical, logical, …)', 'true if any argument is true; also a || b'],
+    Not: ['Not(logical)', 'the opposite; also !a'],
+    IsBlank: ['IsBlank(value)', 'true if the value is blank or empty text'],
+    IsEmpty: ['IsEmpty(table)', 'true if the table has no rows'],
+    Blank: ['Blank()', 'a blank value'],
+    Coalesce: ['Coalesce(value, value, …)', 'the first value that isn\'t blank'],
+    Upper: ['Upper(text)', 'the text in capitals'],
+    Lower: ['Lower(text)', 'the text in lower case'],
+    Proper: ['Proper(text)', 'each word with a capital first letter'],
+    Len: ['Len(text)', 'the number of characters'],
+    Left: ['Left(text, count)', 'the first characters'],
+    Right: ['Right(text, count)', 'the last characters'],
+    Mid: ['Mid(text, start, [count])', 'characters from a position, counting from 1'],
+    Trim: ['Trim(text)', 'the text without extra spaces'],
+    Substitute: ['Substitute(text, old, new)', 'the text with every old replaced by new'],
+    Concatenate: ['Concatenate(text, text, …)', 'the texts joined; also a & b'],
+    StartsWith: ['StartsWith(text, start)', 'true if the text starts that way, in any case'],
+    EndsWith: ['EndsWith(text, end)', 'true if the text ends that way, in any case'],
+    Find: ['Find(find, within, [start])', 'where the text appears, counting from 1, or blank'],
+    Text: ['Text(value, [format])', 'a number or date as text, like Text(Now(), "hh:mm")'],
+    Value: ['Value(text)', 'the number written in a text'],
+    Abs: ['Abs(number)', 'the number without its sign'],
+    Round: ['Round(number, digits)', 'the number rounded'],
+    RoundUp: ['RoundUp(number, digits)', 'the number rounded up'],
+    RoundDown: ['RoundDown(number, digits)', 'the number rounded down'],
+    Mod: ['Mod(number, divisor)', 'the remainder of a division'],
+    Sqrt: ['Sqrt(number)', 'the square root'],
+    Power: ['Power(base, exponent)', 'a number raised to a power; also a ^ b'],
+    Max: ['Max(number, number, …)', 'the largest number'],
+    Min: ['Min(number, number, …)', 'the smallest number'],
+    Rand: ['Rand()', 'a random number from 0 to 1'],
+    RandBetween: ['RandBetween(low, high)', 'a random whole number in the range'],
+    Now: ['Now()', 'the current date and time'],
+    Today: ['Today()', 'today\'s date'],
+    Year: ['Year(date)', 'the year'],
+    Month: ['Month(date)', 'the month, 1 to 12'],
+    Day: ['Day(date)', 'the day of the month'],
+    Hour: ['Hour(date)', 'the hour, 0 to 23'],
+    Minute: ['Minute(date)', 'the minute'],
+    Second: ['Second(date)', 'the second'],
+    Weekday: ['Weekday(date)', 'the day of the week, 1 for Sunday'],
+    CountRows: ['CountRows(table)', 'the number of rows'],
+    First: ['First(table)', 'the first row'],
+    Last: ['Last(table)', 'the last row'],
+    FirstN: ['FirstN(table, [count])', 'the first rows'],
+    LastN: ['LastN(table, [count])', 'the last rows'],
+    Filter: ['Filter(table, condition, …)', 'the rows where every condition is true'],
+    CountIf: ['CountIf(table, condition, …)', 'how many rows meet the conditions'],
+    LookUp: ['LookUp(table, condition, [result])', 'the first row that meets the condition'],
+    Search: ['Search(table, text, "column", …)', 'the rows that contain the text, in any case'],
+    Sort: ['Sort(table, formula, [SortOrder])', 'the table sorted by a formula'],
+    SortByColumns: ['SortByColumns(table, "column", [SortOrder])', 'the table sorted by a column'],
+    Concat: ['Concat(table, formula, [separator])', 'a formula joined across every row'],
+    Sum: ['Sum(table, formula)', 'a formula added up across every row'],
+    Average: ['Average(table, formula)', 'the average of a formula across every row'],
+    Distinct: ['Distinct(table, formula)', 'the different values, in a Value column'],
+    ShowColumns: ['ShowColumns(table, "column", …)', 'the table with only those columns'],
+    Set: ['Set(variable, value)', 'sets a global variable', true],
+    Navigate: ['Navigate(screen)', 'goes to a section of the page', true],
+    Launch: ['Launch(address)', 'opens an https:// or mailto: address', true],
+    Notify: ['Notify(message, [NotificationType])', 'shows a message at the bottom of the screen', true],
+    Copy: ['Copy(text)', 'copies the text to the clipboard', true],
+    Reset: ['Reset(control)', 'puts a control\'s properties back', true],
+    'Ancorhash.Status': ['Ancorhash.Status()', 'whether the Ancorhash service is online'],
+    'Ancorhash.Verify': ['Ancorhash.Verify(digest)', 'looks the digest up on chain; not connected until ancorhash.io is online'],
+  };
+
+  const COLUMNS = Object.keys(Projects[0]);
+  const ENUM_VALUES = {
+    SortOrder: ['Ascending', 'Descending'],
+    NotificationType: ['Information', 'Success', 'Warning', 'Error'],
+  };
+  const TYPE_NAMES = { Text: 'text', Number: 'number', Boolean: 'true or false', Table: 'table', Theme: '"Dark" or "Light"', Algorithm: '"SHA-256", "SHA-384" or "SHA-512"' };
+
+  function memberItems(owner, text) {
+    if (!owner) return [];
+    if (hasOwn(CONTROLS, owner)) {
+      // Behaviour properties run; they have no value to read.
+      return Object.values(CONTROLS[owner].props).filter((p) => !p.behavior).map((p, rank) => ({
+        name: p.name,
+        insert: p.name,
+        detail: p.output ? 'read-only' : TYPE_NAMES[p.type],
+        rank,
+      }));
+    }
+    if (hasOwn(ENUM_VALUES, owner)) return ENUM_VALUES[owner].map((v, rank) => ({ name: v, insert: v, detail: owner, rank }));
+    if (owner === 'Ancorhash') {
+      return [
+        { name: 'Status', insert: 'Status()', detail: DOCS['Ancorhash.Status'][0], rank: 0 },
+        { name: 'Verify', insert: 'Verify(', detail: DOCS['Ancorhash.Verify'][0], rank: 1 },
+      ];
+    }
+    if (owner === 'ThisRecord' || owner === ')' || /\bProjects\b/.test(text)) {
+      return COLUMNS.map((c, rank) => ({ name: c, insert: c, detail: 'column of Projects', rank }));
+    }
+    return [];
+  }
+
+  function globalItems(text, behavior) {
+    const items = [];
+    const add = (name, insert, detail, rank) => items.push({ name, insert, detail, rank });
+    Object.values(CONTROLS).forEach((c) => add(c.name, c.name, `${KIND_NAMES[c.kind]}${c.kind === 'app' ? '' : ' control'}`, 0));
+    if (/\bProjects\b/.test(text)) COLUMNS.forEach((c) => add(c, c, 'column of Projects', 1));
+    new Set([...vars.keys(), ...declaredVars()]).forEach((v) => add(v, v, 'variable', 2));
+    add('Projects', 'Projects', `table, ${Projects.length} rows`, 3);
+    Object.entries(DOCS).forEach(([name, [signature, , isBehavior]]) => {
+      if (name.includes('.') || (isBehavior && !behavior)) return;
+      add(name, `${name}(`, signature, 4);
+    });
+    Object.keys(SCREENS).forEach((s) => add(s, s, 'screen', 5));
+    add('Ancorhash', 'Ancorhash', 'connector', 6);
+    Object.keys(ENUM_VALUES).forEach((e) => add(e, e, 'enum', 7));
+    add('true', 'true', 'Boolean', 3);
+    add('false', 'false', 'Boolean', 3);
+    return items;
+  }
+
+  // Quotes come in pairs, doubled ones included, so an odd count means "in a string".
+  const inString = (before) => ((before.match(/"/g) || []).length % 2) === 1;
+
+  const sug = { items: [], active: 0, start: 0, end: 0 };
+
+  function closeSuggest() {
+    suggestList.hidden = true;
+    suggestList.textContent = '';
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    sug.items = [];
+  }
+
+  function markActive() {
+    $$('[role="option"]', suggestList).forEach((option, i) => {
+      option.setAttribute('aria-selected', String(i === sug.active));
+      if (i !== sug.active) return;
+      input.setAttribute('aria-activedescendant', option.id);
+      // Keep it in view inside the list, without scrolling the page.
+      const top = option.offsetTop;
+      const bottom = top + option.offsetHeight;
+      if (top < suggestList.scrollTop) suggestList.scrollTop = top;
+      else if (bottom > suggestList.scrollTop + suggestList.clientHeight) suggestList.scrollTop = bottom - suggestList.clientHeight;
+    });
+  }
+
+  function updateSuggest(force) {
+    const p = currentProp();
+    if (p.output) { closeSuggest(); return; }
+    const text = input.value;
+    const caret = input.selectionStart;
+    const before = text.slice(0, caret);
+    if (inString(before)) { closeSuggest(); return; }
+    const prefix = /[A-Za-z_][A-Za-z0-9_]*$/.exec(before)?.[0] || '';
+    const start = caret - prefix.length;
+    const end = caret + (/^[A-Za-z0-9_]*/.exec(text.slice(caret))?.[0].length || 0);
+    let items;
+    if (text[start - 1] === '.') {
+      const owner = /([A-Za-z_][A-Za-z0-9_]*)\.$/.exec(text.slice(0, start))?.[1] || (text[start - 2] === ')' ? ')' : '');
+      items = memberItems(owner, text);
+    } else if (prefix || force) {
+      items = globalItems(text, Boolean(p.behavior));
+    } else {
+      closeSuggest();
+      return;
+    }
+    // A word that is already complete needs no list, so Enter still applies.
+    if (!force && prefix && items.some((item) => item.name === prefix)) { closeSuggest(); return; }
+    const low = prefix.toLowerCase();
+    const ranked = items
+      .map((item) => {
+        const name = item.name.toLowerCase();
+        return { item, score: name.startsWith(low) ? 0 : (name.includes(low) ? 1 : 2) };
+      })
+      .filter((x) => x.score < 2)
+      .sort((a, b) => a.score - b.score || a.item.rank - b.item.rank || a.item.name.localeCompare(b.item.name))
+      .slice(0, 9)
+      .map((x) => x.item);
+    if (!ranked.length) { closeSuggest(); return; }
+
+    Object.assign(sug, { items: ranked, active: 0, start, end });
+    suggestList.textContent = '';
+    ranked.forEach((item, i) => {
+      const option = document.createElement('li');
+      option.id = `studio-suggestion-${i}`;
+      option.setAttribute('role', 'option');
+      const name = document.createElement('span');
+      name.className = 'suggest-name';
+      name.textContent = item.name;
+      const detail = document.createElement('span');
+      detail.className = 'suggest-detail';
+      detail.textContent = item.detail;
+      option.append(name, detail);
+      option.addEventListener('mousedown', (event) => {
+        event.preventDefault(); // keep the focus in the formula
+        accept(i);
+      });
+      suggestList.append(option);
+    });
+    suggestList.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    markActive();
+  }
+
+  function accept(index) {
+    const item = sug.items[index];
+    if (!item) return;
+    const text = input.value;
+    input.value = text.slice(0, sug.start) + item.insert + text.slice(sug.end);
+    const caret = sug.start + item.insert.length;
+    input.setSelectionRange(caret, caret);
+    closeSuggest();
     dirty = true;
     hint = '';
+    checkSoon();
+  }
+
+  // The innermost function call around the caret, and which argument it is on.
+  function callAt(before) {
+    const stack = [];
+    let i = 0;
+    while (i < before.length) {
+      const c = before[i];
+      if (c === '"') {
+        const j = before.indexOf('"', i + 1);
+        if (j < 0) break;
+        i = j + 1;
+      } else if (/[A-Za-z_]/.test(c)) {
+        let j = i;
+        while (j < before.length && /[A-Za-z0-9_]/.test(before[j])) j += 1;
+        let k = j;
+        while (before[k] === ' ') k += 1;
+        if (before[k] === '(') {
+          const word = before.slice(i, j);
+          stack.push({ name: before.slice(0, i).endsWith('Ancorhash.') ? `Ancorhash.${word}` : word, arg: 0 });
+          i = k + 1;
+        } else {
+          i = j;
+        }
+      } else {
+        if (c === '(') stack.push({ name: null, arg: 0 });
+        else if (c === ')') stack.pop();
+        else if (c === ',' && stack.length) stack[stack.length - 1].arg += 1;
+        i += 1;
+      }
+    }
+    for (let s = stack.length - 1; s >= 0; s -= 1) {
+      const name = stack[s].name && Object.keys(DOCS).find((k) => k.toLowerCase() === stack[s].name.toLowerCase());
+      if (name) return { name, arg: stack[s].arg };
+    }
+    return null;
+  }
+
+  // Parameters split at the top level: "[condition2, result2, …]" stays one.
+  function splitParams(list) {
+    const params = [];
+    let depth = 0;
+    let from = 0;
+    for (let i = 0; i < list.length; i += 1) {
+      if (list[i] === '[') depth += 1;
+      else if (list[i] === ']') depth -= 1;
+      else if (list[i] === ',' && depth === 0) {
+        params.push(list.slice(from, i).trim());
+        from = i + 1;
+      }
+    }
+    if (list.trim()) params.push(list.slice(from).trim());
+    return params;
+  }
+
+  // "Filter(table, condition, …): the rows where …", with the current argument in bold.
+  function showSignature(call) {
+    const [signature, about] = DOCS[call.name];
+    const open = signature.indexOf('(');
+    const params = splitParams(signature.slice(open + 1, -1));
+    // Arguments past a repeat ("…") stay on the parameter that repeats.
+    const repeat = params.findIndex((param) => param.includes('…'));
+    let index = Math.min(call.arg, params.length - 1);
+    if (repeat >= 0 && call.arg >= repeat) index = params[repeat] === '…' ? repeat - 1 : repeat;
+    result.textContent = '';
+    result.dataset.state = 'ok';
+    const sig = document.createElement('code');
+    sig.append(`${signature.slice(0, open)}(`);
+    params.forEach((param, i) => {
+      if (i) sig.append(', ');
+      if (i === index) {
+        const strong = document.createElement('strong');
+        strong.textContent = param;
+        sig.append(strong);
+      } else {
+        sig.append(param);
+      }
+    });
+    sig.append(')');
+    result.append(sig, `: ${about}.`);
+    input.removeAttribute('aria-invalid');
+  }
+
+  let checkTimer;
+  function checkSoon() {
     clearTimeout(checkTimer);
     checkTimer = setTimeout(() => {
+      const call = callAt(input.value.slice(0, input.selectionStart));
+      if (call) { showSignature(call); return; }
       try {
         Fx.parse(input.value);
         input.removeAttribute('aria-invalid');
@@ -753,10 +1061,33 @@
       } catch (e) {
         showError(e.message);
       }
-    }, 350);
+    }, 250);
+  }
+
+  input.addEventListener('input', () => {
+    dirty = true;
+    hint = '';
+    updateSuggest(false);
+    checkSoon();
   });
+
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
+    const open = !suggestList.hidden && sug.items.length;
+    if (open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      sug.active = (sug.active + step + sug.items.length) % sug.items.length;
+      markActive();
+    } else if (open && (event.key === 'Enter' || event.key === 'Tab')) {
+      event.preventDefault();
+      accept(sug.active);
+    } else if (open && event.key === 'Escape') {
+      event.preventDefault();
+      closeSuggest();
+    } else if (event.key === ' ' && event.ctrlKey) {
+      event.preventDefault(); // Ctrl+Space lists everything that fits here
+      updateSuggest(true);
+    } else if (event.key === 'Enter') {
       event.preventDefault();
       clearTimeout(checkTimer);
       apply();
@@ -768,6 +1099,16 @@
       renderResult();
     }
   });
+
+  // Moving the caret by hand closes the list; the signature follows it.
+  input.addEventListener('keyup', (event) => {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      closeSuggest();
+      if (dirty) checkSoon();
+    }
+  });
+  input.addEventListener('click', () => { closeSuggest(); if (dirty) checkSoon(); });
+  input.addEventListener('blur', () => setTimeout(closeSuggest, 100));
 
   // In Studio a click selects a control, as in Power Apps. Alt+click, or the
   // keyboard, uses the control instead.
@@ -809,7 +1150,7 @@
     Object.values(CONTROLS).forEach((c) => { if (c.el) c.el.setAttribute('data-studio-name', c.name); });
     site.studioButton.setAttribute('aria-pressed', 'true');
     select(current.control, current.prop);
-    hint = 'Pick a control and a property, or click the title, the digest, the projects or the Email button. Enter applies a formula, Esc undoes it.';
+    hint = 'Pick a control and a property, or click the title, the digest, the projects or the Email button. Type for suggestions (Ctrl+Space lists them all); Enter applies, Esc undoes.';
     renderResult();
     refresh();
     input.focus({ preventScroll: true });
@@ -820,6 +1161,7 @@
     if (!isOpen) return;
     isOpen = false;
     root.classList.remove('studio-on');
+    closeSuggest();
     bar.remove();
     tag.hidden = true;
     $$('[data-studio-name]').forEach((el) => {

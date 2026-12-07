@@ -265,7 +265,7 @@ kbd {
   cursor: pointer;
 }
 .tool:hover { background: var(--ink); color: var(--paper); }
-.tool kbd { font-size: 0.8125rem; font-weight: 400; }
+.tool kbd { font-size: 0.8125rem; font-weight: 400; white-space: nowrap; }
 .tool-studio[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .tool[aria-busy="true"] { cursor: progress; }
 .fx-glyph { font: italic 700 0.9375rem/1 var(--mono); }
@@ -279,6 +279,13 @@ kbd {
   font: italic 700 0.8125rem/1 var(--mono);
 }
 .tool-narrow { display: none; }
+
+/* With the Studio button, the shortcut hint no longer fits beside the nav. */
+@media (min-width: 861px) and (max-width: 1000px) {
+  .tool kbd { display: none; }
+  .bar { gap: 12px; }
+  .nav a { padding-inline: 7px; }
+}
 
 /* Half ink, half paper: the whole theme in one glyph. */
 .glyph-invert {
@@ -724,6 +731,42 @@ kbd {
   font: 400 0.9375rem/1 var(--mono);
 }
 .studio-formula[aria-invalid="true"] { border-width: 2px; border-style: dashed; }
+.studio-input { position: relative; min-width: 0; }
+.studio-input .studio-formula { width: 100%; }
+
+/* Suggestions, under the formula, as in Studio's IntelliSense. */
+.studio-suggest {
+  position: absolute;
+  z-index: 25;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 320px;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  list-style: none;
+}
+.studio-suggest [role="option"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.studio-suggest [role="option"][aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.suggest-name { font: 700 0.9375rem/1.3 var(--mono); white-space: nowrap; }
+.suggest-detail {
+  overflow: hidden;
+  font: 400 0.8125rem/1.3 var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-result strong { text-decoration: underline; text-underline-offset: 0.2em; }
 .studio-formula:read-only { border-style: dotted; }
 .studio-foot {
   display: flex;

@@ -94,7 +94,11 @@ All of them run on the visitor's device; nothing is sent anywhere.
   `galProjects`, `btnEmail`, `App`) and a property, or click the control on
   the page, and rewrite it in Power Fx: `galProjects.Items = Filter(Projects,
   "Web3" in Areas)`, `hshMotto.Algorithm = "SHA-512"`, `btnEmail.OnSelect =
-  Notify("Hi")`. Formulas react to each other, errors read like the ones in
+  Notify("Hi")`. Suggestions appear as you type, as in Studio's IntelliSense:
+  functions, controls, columns of `Projects`, variables, a control's
+  properties after a dot, and the signature of the function you are in
+  (Ctrl+Space lists everything; Enter or Tab takes a suggestion, Esc closes
+  the list). Formulas react to each other, errors read like the ones in
   Power Apps, and *Reset app* or a reload undoes everything. The filter chips
   and the invert button write the matching formula. The `Ancorhash` connector
   answers `Ancorhash.Status()` and says plainly that `Ancorhash.Verify()`
@@ -136,7 +140,8 @@ python3 -m http.server 8000
 - **A Studio control or property:** add it to `CONTROLS` in
   `assets/studio.js`: its element, a type, the default formula, `apply` and
   `restore`, and a few `examples`. Functions live in `assets/powerfx.js`
-  (`define(...)`); its tests run with Node.
+  (`define(...)`); its tests run with Node. A new function also needs a line
+  in `DOCS` in `studio.js`, which feeds the suggestions and the signature.
 - **A new section:** add a `<section class="section" id="…">`, a link in
   `<nav id="nav">` (the palette and the current-section highlight read the nav)
   and `data-anchor` on its title.
