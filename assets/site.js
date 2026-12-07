@@ -20,6 +20,8 @@
 
   // Studio mode (assets/studio.js) listens to the page through these.
   const hooks = {};
+  // Studio needs room for a formula bar: it is off on phones and small tablets.
+  const studioWide = window.matchMedia('(min-width: 861px)');
 
   root.classList.add('js');
   $$('[data-js]').forEach((el) => { el.hidden = false; });
@@ -156,7 +158,7 @@
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
     // alessiomalerba.it/#studio opens the page in Studio mode.
     if (id === 'studio') {
-      Promise.resolve().then(() => studio()).then((s) => s.open()).catch(() => {});
+      if (studioWide.matches) Promise.resolve().then(() => studio()).then((s) => s.open()).catch(() => {});
       return;
     }
     const target = prepare(id);
@@ -567,8 +569,8 @@
   $('#palette-kbd').textContent = isApple ? '⌘K' : 'Ctrl K';
 
   const commands = [];
-  function command(group, label, run, hint = '', words = '') {
-    commands.push({ group, label, run, hint, haystack: `${label} ${group} ${hint} ${words}`.toLowerCase() });
+  function command(group, label, run, hint = '', words = '', when = null) {
+    commands.push({ group, label, run, hint, when, haystack: `${label} ${group} ${hint} ${words}`.toLowerCase() });
   }
 
   command('Go to', 'Top', () => goTo('top'), '', 'home start');
@@ -591,7 +593,7 @@
   command('Do', 'Write a brief', () => goTo('brief'), '', 'contact enquiry quote');
   command('Do', 'Hash a text or a file', () => goTo('hasher'), 'SHA-256', 'ancorhash digest verify checksum');
   command('Do', 'Invert colours', invert, '', 'theme dark light black white');
-  command('Do', 'Open or close Studio', () => toggleStudio(), 'Power Fx', 'power apps canvas formula fx edit play');
+  command('Do', 'Open or close Studio', () => toggleStudio(), 'Power Fx', 'power apps canvas formula fx edit play', () => studioWide.matches);
   command('Do', 'Download CV (PDF)', () => {
     const link = document.createElement('a');
     link.href = CV;
@@ -638,7 +640,7 @@
 
   function renderPalette() {
     const words = paletteInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    matches = commands.filter((item) => words.every((word) => item.haystack.includes(word)));
+    matches = commands.filter((item) => (!item.when || item.when()) && words.every((word) => item.haystack.includes(word)));
     paletteList.textContent = '';
     paletteInput.removeAttribute('aria-activedescendant');
 
@@ -770,10 +772,15 @@
   }
 
   function toggleStudio() {
+    const open = Boolean(window.Studio && window.Studio.isOpen());
+    if (!open && !studioWide.matches) return;
     studio().then((s) => s.toggle()).catch(() => {});
   }
 
   studioButton.addEventListener('click', toggleStudio);
+  studioWide.addEventListener('change', (event) => {
+    if (!event.matches && window.Studio && window.Studio.isOpen()) window.Studio.close();
+  });
 
   // What the Studio may use. Everything else stays private to this file.
   window.__site = {

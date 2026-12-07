@@ -4,9 +4,10 @@
    Two colours and nothing in between. The interface has no greys:
    emphasis is size, weight or inversion; a quiet line is a dotted line;
    "dimmed" is a one-bit checkerboard. Swapping --ink and --paper is the
-   whole light theme. Screenshots are the one exception, and only until
-   someone asks for them: grey on the page, in colour on hover and in the
-   viewer.
+   whole light theme. Two exceptions, both on request: screenshots (grey on
+   the page, in colour on hover and in the viewer), and Studio mode, which
+   speaks the purple of Power Apps in exactly two places: the fx tile on its
+   button and its notifications.
    ========================================================================== */
 
 @font-face {
@@ -43,6 +44,8 @@
   --display: clamp(2.5rem, 7.3vw, 6.75rem);  /* 40–108px, the motto */
 
   --sub: clamp(1.5rem, 2.2vw, 1.875rem);     /* 24–30px, titles inside a section */
+
+  --studio: #742774;                         /* Studio mode only */
 
   --gutter: clamp(20px, 4.2vw, 56px);
   --header-h: 58px;
@@ -266,6 +269,15 @@ kbd {
 .tool-studio[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .tool[aria-busy="true"] { cursor: progress; }
 .fx-glyph { font: italic 700 0.9375rem/1 var(--mono); }
+.fx-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--studio);
+  color: #fff;
+  font: italic 700 0.8125rem/1 var(--mono);
+}
 .tool-narrow { display: none; }
 
 /* Half ink, half paper: the whole theme in one glyph. */
@@ -757,29 +769,27 @@ kbd {
 .studio-empty { margin-top: 16px; font-weight: 700; }
 html.studio-on { scroll-padding-top: calc(var(--header-h) + 150px); }
 
-/* Notify(): one message at a time, at the bottom of the screen. */
+/* Notify(): one message at a time, at the bottom of the screen, in purple
+   so it can't be mistaken for the page. Errors and warnings get a dashed edge. */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 20px;
+  bottom: 24px;
   z-index: 40;
-  max-width: min(560px, calc(100vw - 24px));
-  padding: 10px 16px;
+  max-width: min(600px, calc(100vw - 24px));
+  padding: 14px 20px;
   border: 2px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--studio);
+  color: #fff;
   font-weight: 700;
   transform: translateX(-50%);
 }
 .toast[data-type="Warning"],
-.toast[data-type="Error"] { border-style: dashed; background: var(--paper); color: var(--ink); }
+.toast[data-type="Error"] { border-style: dashed; }
 
+/* Studio needs a formula bar's worth of room: none on phones. */
 @media (max-width: 860px) {
-  .studio-bar { grid-template-columns: minmax(0, 1fr); }
-  .studio-pick select { flex: 1 1 0; min-width: 0; max-width: none; }
-  .studio .fx-glyph { display: none; }
-  .studio-actions { flex-wrap: wrap; }
-  .studio-foot { padding-bottom: 8px; }
+  .wide-only { display: none !important; }
 }
 
 /* ── Forms ──────────────────────────────────────────────────────────────── */

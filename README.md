@@ -56,8 +56,10 @@ two variables swapped.
 - **Layout:** each section is a title column and a content column. Content is
   rows of "term, then what it means", separated by dotted rules, rather than
   grids of cards.
-- **Screenshots** are the one exception to the two colours, and only on
-  request: grey on the page, in their own colours on hover and in the viewer.
+- **Two exceptions to the two colours**, both on request. Screenshots are grey
+  on the page and show their own colours on hover and in the viewer. Studio
+  mode speaks the purple of Power Apps (`--studio`) in exactly two places: the
+  *fx* tile on its button and its notifications.
 - **Motion:** one moment only. The hero digest resolves from left to right on
   load. It is skipped under `prefers-reduced-motion`.
 
@@ -87,7 +89,8 @@ All of them run on the visitor's device; nothing is sent anywhere.
   the page (Ctrl/⌘ P) still gives a clean two-page summary: name, contacts,
   stack, experience, education and one line per project.
 - **Studio mode** (the *fx Studio* button, the palette, or `#studio` in the
-  address): the page as a canvas app. Pick a control (`lblMotto`, `hshMotto`,
+  address; screens at least 861 px wide, so not on phones): the page as a
+  canvas app. Pick a control (`lblMotto`, `hshMotto`,
   `galProjects`, `btnEmail`, `App`) and a property, or click the control on
   the page, and rewrite it in Power Fx: `galProjects.Items = Filter(Projects,
   "Web3" in Areas)`, `hshMotto.Algorithm = "SHA-512"`, `btnEmail.OnSelect =
