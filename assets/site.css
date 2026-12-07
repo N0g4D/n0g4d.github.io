@@ -263,6 +263,9 @@ kbd {
 }
 .tool:hover { background: var(--ink); color: var(--paper); }
 .tool kbd { font-size: 0.8125rem; font-weight: 400; }
+.tool-studio[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.tool[aria-busy="true"] { cursor: progress; }
+.fx-glyph { font: italic 700 0.9375rem/1 var(--mono); }
 .tool-narrow { display: none; }
 
 /* Half ink, half paper: the whole theme in one glyph. */
@@ -279,6 +282,7 @@ kbd {
   .js .crumb { display: block; overflow: hidden; text-overflow: ellipsis; }
   .js .tools { margin-left: auto; }
   .tool-wide,
+  .tool-studio,
   .tool kbd { display: none; }
   .tool-narrow { display: inline; }
   .bar { gap: 10px; }
@@ -665,6 +669,119 @@ kbd {
 }
 .viewer-figure figcaption { max-width: 62ch; font-size: var(--small); }
 
+/* ── Studio: the page as a canvas app ───────────────────────────────────── */
+
+/* A formula bar under the header, as in Power Apps Studio. */
+.studio { border-top: 1px dotted var(--ink); }
+.studio-bar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-block: 10px 6px;
+}
+.studio-pick,
+.studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio select {
+  min-height: 36px;
+  max-width: 13em;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%) calc(100% - 15px) 50% / 6px 6px no-repeat,
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%) calc(100% - 9px) 50% / 6px 6px no-repeat,
+    var(--paper);
+  color: var(--ink);
+  font: 600 var(--small)/1 var(--sans);
+  appearance: none;
+  cursor: pointer;
+}
+.studio .fx-glyph { padding-inline: 4px; }
+.studio-formula {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 0.9375rem/1 var(--mono);
+}
+.studio-formula[aria-invalid="true"] { border-width: 2px; border-style: dashed; }
+.studio-formula:read-only { border-style: dotted; }
+.studio-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  padding-bottom: 10px;
+  font-size: var(--small);
+}
+.studio-result { flex: 1 1 26em; min-width: 0; overflow-wrap: anywhere; }
+.studio-result[data-state="error"] { font-weight: 700; }
+.studio-result code { font-size: 0.875rem; }
+/* Examples on one line that scrolls sideways, so the bar keeps its height. */
+.studio-try {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 6px;
+  min-width: 0;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.studio-try .chip {
+  flex: none;
+  min-height: 30px;
+  font: 400 0.8125rem/1.2 var(--mono);
+  white-space: nowrap;
+}
+
+/* Controls on the page: dotted on hover, dashed when selected. */
+.studio-on [data-studio-name] { cursor: pointer; }
+.studio-on [data-studio-name]:hover { outline: 1px dotted var(--ink); outline-offset: 6px; }
+.studio-on [data-studio-selected] { outline: 2px dashed var(--ink); outline-offset: 6px; }
+.studio-tag {
+  position: fixed;
+  z-index: 19;
+  padding: 1px 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 0.8125rem/1.5 var(--mono);
+  pointer-events: none;
+}
+.studio-empty { margin-top: 16px; font-weight: 700; }
+html.studio-on { scroll-padding-top: calc(var(--header-h) + 150px); }
+
+/* Notify(): one message at a time, at the bottom of the screen. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 40;
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 10px 16px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+.toast[data-type="Warning"],
+.toast[data-type="Error"] { border-style: dashed; background: var(--paper); color: var(--ink); }
+
+@media (max-width: 860px) {
+  .studio-bar { grid-template-columns: minmax(0, 1fr); }
+  .studio-pick select { flex: 1 1 0; min-width: 0; max-width: none; }
+  .studio .fx-glyph { display: none; }
+  .studio-actions { flex-wrap: wrap; }
+  .studio-foot { padding-bottom: 8px; }
+}
+
 /* ── Forms ──────────────────────────────────────────────────────────────── */
 
 label,
@@ -903,6 +1020,9 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   .no-print,
   .palette,
   .viewer,
+  .studio,
+  .studio-tag,
+  .toast,
   .anchor,
   .marker,
   #contact,

@@ -16,6 +16,10 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let motionOn = true; // the Studio's App.Motion can turn the one animation off
+
+  // Studio mode (assets/studio.js) listens to the page through these.
+  const hooks = {};
 
   root.classList.add('js');
   $$('[data-js]').forEach((el) => { el.hidden = false; });
@@ -50,6 +54,7 @@
     const next = theme() === 'light' ? 'dark' : 'light';
     applyTheme(next, true);
     announce(next === 'light' ? 'Colours inverted: black on white' : 'Colours inverted: white on black');
+    if (hooks.theme) hooks.theme(next);
   }
 
   applyTheme(theme(), false);
@@ -118,6 +123,7 @@
       button.setAttribute('aria-pressed', String(button.dataset.filter === area));
     });
     if (!quiet) announce(`${shown} ${shown === 1 ? 'project' : 'projects'} shown`);
+    if (hooks.filter) hooks.filter(area);
   }
 
   filterButtons.forEach((button) => {
@@ -148,6 +154,11 @@
   function followHash(arriving) {
     let id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    // alessiomalerba.it/#studio opens the page in Studio mode.
+    if (id === 'studio') {
+      Promise.resolve().then(() => studio()).then((s) => s.open()).catch(() => {});
+      return;
+    }
     const target = prepare(id);
     if (!target) return;
     // Arriving on a deep link jumps, like the browser's own fragment scroll.
@@ -275,28 +286,39 @@
     return sha256js(bytes);
   }
 
-  // 64 hex characters in eight groups of eight, which is how people compare them.
-  function renderDigest(el, hex) {
+  // Hex in groups of eight, which is how people compare digests.
+  const settling = new WeakMap();
+
+  function drawDigest(el, hex) {
     el.textContent = '';
-    for (let i = 0; i < 64; i += 8) {
+    for (let i = 0; i < hex.length; i += 8) {
       const group = document.createElement('b');
       group.textContent = hex.slice(i, i + 8);
       el.append(group, ' ');
     }
   }
 
+  function renderDigest(el, hex) {
+    settling.delete(el); // stops an animation still running on this element
+    drawDigest(el, hex);
+  }
+
   // The one piece of motion on the page: the digest resolves left to right.
   function settleDigest(el, hex) {
-    if (reduceMotion) { renderDigest(el, hex); return; }
+    if (reduceMotion || !motionOn) { renderDigest(el, hex); return; }
     const glyphs = '0123456789abcdef';
     const duration = 900;
     const started = performance.now();
+    const job = {};
+    settling.set(el, job);
     const frame = (now) => {
-      const settled = Math.min(64, Math.floor(((now - started) / duration) * 64));
+      if (settling.get(el) !== job) return;
+      const settled = Math.min(hex.length, Math.floor(((now - started) / duration) * hex.length));
       let shown = hex.slice(0, settled);
-      for (let i = settled; i < 64; i += 1) shown += glyphs[(Math.random() * 16) | 0];
-      renderDigest(el, shown);
-      if (settled < 64) requestAnimationFrame(frame);
+      for (let i = settled; i < hex.length; i += 1) shown += glyphs[(Math.random() * 16) | 0];
+      drawDigest(el, shown);
+      if (settled < hex.length) requestAnimationFrame(frame);
+      else settling.delete(el);
     };
     requestAnimationFrame(frame);
   }
@@ -569,6 +591,7 @@
   command('Do', 'Write a brief', () => goTo('brief'), '', 'contact enquiry quote');
   command('Do', 'Hash a text or a file', () => goTo('hasher'), 'SHA-256', 'ancorhash digest verify checksum');
   command('Do', 'Invert colours', invert, '', 'theme dark light black white');
+  command('Do', 'Open or close Studio', () => toggleStudio(), 'Power Fx', 'power apps canvas formula fx edit play');
   command('Do', 'Download CV (PDF)', () => {
     const link = document.createElement('a');
     link.href = CV;
@@ -712,5 +735,63 @@
     const button = event.target.closest('[data-action]');
     if (!button) return;
     if (button.dataset.action === 'palette') openPalette();
+    if (button.dataset.action === 'studio') toggleStudio();
   });
+
+  /* ── Studio: the page as a canvas app, loaded on first use ────────────── */
+
+  const studioButton = $('#open-studio');
+  let studioLoading = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`${src} did not load`));
+      document.head.append(script);
+    });
+  }
+
+  function studio() {
+    if (!studioLoading) {
+      studioButton.setAttribute('aria-busy', 'true');
+      studioLoading = loadScript('assets/powerfx.js')
+        .then(() => loadScript('assets/studio.js'))
+        .then(() => window.Studio)
+        .catch((error) => {
+          studioLoading = null;
+          announce('Studio could not load. Check your connection and try again.');
+          throw error;
+        })
+        .finally(() => studioButton.removeAttribute('aria-busy'));
+    }
+    return studioLoading;
+  }
+
+  function toggleStudio() {
+    studio().then((s) => s.toggle()).catch(() => {});
+  }
+
+  studioButton.addEventListener('click', toggleStudio);
+
+  // What the Studio may use. Everything else stays private to this file.
+  window.__site = {
+    hooks,
+    theme,
+    setTheme: (next) => applyTheme(next, false),
+    setMotion: (on) => { motionOn = on; },
+    sha256js,
+    renderDigest,
+    settleDigest,
+    goTo,
+    announce,
+    copyText,
+    setFilter,
+    projects,
+    filterButtons,
+    encoder,
+    email: EMAIL,
+    studioButton,
+  };
 })();
