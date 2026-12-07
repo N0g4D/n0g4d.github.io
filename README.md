@@ -21,6 +21,8 @@ interactions on top.
 | `index.html` | All the content and markup |
 | `assets/site.css` | All the styles, including the print stylesheet that turns the page into a CV |
 | `assets/site.js` | All the interactions (see below). No dependencies |
+| `assets/studio.js` | Studio mode, loaded only when someone opens it |
+| `assets/powerfx.js` | A small interpreter for a subset of Power Fx, used by Studio mode |
 | `assets/fonts/` | Atkinson Hyperlegible Next and Mono (variable, Latin subset), with their OFL licences |
 | `assets/shots/` | Project screenshots, in WebP: the full image and a 960-px-wide thumbnail for each |
 | `alessio-malerba-cv.pdf` | The CV, Power Platform version, linked from Experience, Contact, the footer and the palette |
@@ -54,8 +56,10 @@ two variables swapped.
 - **Layout:** each section is a title column and a content column. Content is
   rows of "term, then what it means", separated by dotted rules, rather than
   grids of cards.
-- **Screenshots** are the one exception to the two colours, and only on
-  request: grey on the page, in their own colours on hover and in the viewer.
+- **Two exceptions to the two colours**, both on request. Screenshots are grey
+  on the page and show their own colours on hover and in the viewer. Studio
+  mode speaks the purple of Power Apps (`--studio`) in exactly two places: the
+  *fx* tile on its button and its notifications.
 - **Motion:** one moment only. The hero digest resolves from left to right on
   load. It is skipped under `prefers-reduced-motion`.
 
@@ -84,6 +88,21 @@ All of them run on the visitor's device; nothing is sent anywhere.
   the file and keep the name: links already sent around keep working. Printing
   the page (Ctrl/⌘ P) still gives a clean two-page summary: name, contacts,
   stack, experience, education and one line per project.
+- **Studio mode** (the *fx Studio* button, the palette, or `#studio` in the
+  address; screens at least 861 px wide, so not on phones): the page as a
+  canvas app. Pick a control (`lblMotto`, `hshMotto`,
+  `galProjects`, `btnEmail`, `App`) and a property, or click the control on
+  the page, and rewrite it in Power Fx: `galProjects.Items = Filter(Projects,
+  "Web3" in Areas)`, `hshMotto.Algorithm = "SHA-512"`, `btnEmail.OnSelect =
+  Notify("Hi")`. Suggestions appear as you type, as in Studio's IntelliSense:
+  functions, controls, columns of `Projects`, variables, a control's
+  properties after a dot, and the signature of the function you are in
+  (Ctrl+Space lists everything; Enter or Tab takes a suggestion, Esc closes
+  the list). Formulas react to each other, errors read like the ones in
+  Power Apps, and *Reset app* or a reload undoes everything. The filter chips
+  and the invert button write the matching formula. The `Ancorhash` connector
+  answers `Ancorhash.Status()` and says plainly that `Ancorhash.Verify()`
+  isn't connected until ancorhash.io is online.
 - **Permalinks:** a `#` beside each section title. The target comes from the
   heading's `data-anchor` attribute, so rewording a title doesn't change its
   link.
@@ -118,6 +137,11 @@ python3 -m http.server 8000
   caption to one line. Thumbnails are cropped to 16:10 from the top; the
   viewer shows the whole image. With an odd number of screenshots, the first
   one spans the full width. Leave out client work, emails and tenant names.
+- **A Studio control or property:** add it to `CONTROLS` in
+  `assets/studio.js`: its element, a type, the default formula, `apply` and
+  `restore`, and a few `examples`. Functions live in `assets/powerfx.js`
+  (`define(...)`); its tests run with Node. A new function also needs a line
+  in `DOCS` in `studio.js`, which feeds the suggestions and the signature.
 - **A new section:** add a `<section class="section" id="…">`, a link in
   `<nav id="nav">` (the palette and the current-section highlight read the nav)
   and `data-anchor` on its title.

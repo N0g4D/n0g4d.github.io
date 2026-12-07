@@ -74,6 +74,10 @@
                 <a href="#contact">Contact</a>
             </nav>
             <div class="tools">
+                <button type="button" class="tool tool-studio" id="open-studio" aria-pressed="false" data-js hidden>
+                    <span class="fx-tile" aria-hidden="true">fx</span>
+                    <span>Studio</span>
+                </button>
                 <button type="button" class="tool" id="open-palette" aria-haspopup="dialog" data-js hidden>
                     <span class="tool-wide">Commands</span><span class="tool-narrow">Menu</span>
                     <kbd id="palette-kbd">Ctrl K</kbd>
@@ -99,7 +103,7 @@
                 <!-- The digest is computed by site.js, in the browser, from the sentence above. -->
                 <div class="proof no-print" id="proof" data-js hidden>
                     <span class="digest" id="motto-digest" aria-hidden="true"></span>
-                    <p class="proof-note prose">SHA-256 of the sentence above, computed in your browser a moment ago. Change a comma and it stops matching. <a href="#hasher">Hash your own text or file</a>.</p>
+                    <p class="proof-note prose"><span id="proof-alg">SHA-256</span> of the sentence above, computed in your browser a moment ago. Change a comma and it stops matching. <a href="#hasher">Hash your own text or file</a>.</p>
                 </div>
 
                 <div class="hero-grid">
@@ -107,7 +111,7 @@
                         <p>I'm a Microsoft-certified solution architect <span class="nowrap">(PL-600)</span> with a computer science degree and a background in offensive security. As an independent consultant I help banking, energy and enterprise teams retire technical debt and extend Power Platform with real code.</p>
                         <p>Most of my client work today is legacy modernisation in banking: moving ageing RPA and desktop databases onto governed Power Platform architectures. My open-source work sits where that world meets two others, AI agents and verifiable systems on EVM chains.</p>
                         <div class="actions no-print">
-                            <a class="btn btn-solid" href="mailto:info@alessiomalerba.it">Email info@alessiomalerba.it</a>
+                            <a class="btn btn-solid" id="hero-email" href="mailto:info@alessiomalerba.it">Email info@alessiomalerba.it</a>
                             <button type="button" class="btn" data-copy="info@alessiomalerba.it" data-js hidden>Copy address</button>
                             <a class="btn" href="#experience">View track record</a>
                         </div>
@@ -365,7 +369,7 @@
 
                     <div class="entries block" id="projects">
 
-                        <details class="entry entry-named project" id="omega-connect" data-areas="agents">
+                        <details class="entry entry-named project" id="omega-connect" data-areas="agents" data-language="Python">
                             <summary>
                                 <h3>omega-connect</h3>
                                 <span class="area">AI agents</span>
@@ -386,7 +390,7 @@
                             </div>
                         </details>
 
-                        <details class="entry entry-named project" id="omega-mcp" data-areas="agents">
+                        <details class="entry entry-named project" id="omega-mcp" data-areas="agents" data-language="Python">
                             <summary>
                                 <h3>omega-mcp</h3>
                                 <span class="area">AI agents</span>
@@ -401,7 +405,7 @@
                             </div>
                         </details>
 
-                        <details class="entry entry-named project" id="ancorhash" data-areas="web3" open>
+                        <details class="entry entry-named project" id="ancorhash" data-areas="web3" data-language="C#" open>
                             <summary>
                                 <h3>Ancorhash</h3>
                                 <span class="area">Web3</span>
@@ -456,7 +460,7 @@
                             </div>
                         </details>
 
-                        <details class="entry entry-named project" id="atlantysm" data-areas="web3">
+                        <details class="entry entry-named project" id="atlantysm" data-areas="web3" data-language="Solidity">
                             <summary>
                                 <h3>Atlantysm</h3>
                                 <span class="area">Web3</span>
@@ -472,7 +476,7 @@
                             </div>
                         </details>
 
-                        <details class="entry entry-named project" id="pcf-mega-library" data-areas="power-platform">
+                        <details class="entry entry-named project" id="pcf-mega-library" data-areas="power-platform" data-language="TypeScript">
                             <summary>
                                 <h3>PCF Mega Library</h3>
                                 <span class="area">Power Platform</span>
@@ -487,7 +491,7 @@
                             </div>
                         </details>
 
-                        <details class="entry entry-named project" id="crysm" data-areas="power-platform web3">
+                        <details class="entry entry-named project" id="crysm" data-areas="power-platform web3" data-language="Power Fx">
                             <summary>
                                 <h3>Crysm</h3>
                                 <span class="area">Power Platform, Web3</span>
@@ -613,6 +617,7 @@
                 <li><a href="mailto:info@alessiomalerba.it">Email</a></li>
                 <li><a href="alessio-malerba-cv.pdf" download>CV (PDF)</a></li>
                 <li data-js hidden><button type="button" class="linklike" data-action="palette">Commands</button></li>
+                <li class="wide-only" data-js hidden><button type="button" class="linklike" data-action="studio">Studio</button></li>
             </ul>
             <p class="claim no-print">No trackers, no cookies, nothing loaded from third parties. Don't take my word for it: open the network tab.</p>
         </div>
