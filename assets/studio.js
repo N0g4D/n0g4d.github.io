@@ -58,14 +58,6 @@
     scrContact: 'contact',
   };
 
-  // The filter chips are a user interface for galProjects.Items.
-  const CHIP_FORMULAS = {
-    all: 'Projects',
-    agents: 'Filter(Projects, "AI agents" in Areas)',
-    web3: 'Filter(Projects, "Web3" in Areas)',
-    'power-platform': 'Filter(Projects, "Power Platform" in Areas)',
-  };
-
   const ALGORITHMS = ['SHA-256', 'SHA-384', 'SHA-512'];
   const startTheme = site.theme();
   const themeName = (t) => (t === 'light' ? 'Light' : 'Dark');
@@ -93,13 +85,6 @@
     });
   }
 
-  function syncChips() {
-    const formula = CONTROLS.galProjects.props.Items.formula;
-    site.filterButtons.forEach((button) => {
-      button.setAttribute('aria-pressed', String(CHIP_FORMULAS[button.dataset.filter] === formula));
-    });
-  }
-
   function showProjects(rows) {
     const shown = [];
     rows.forEach((row) => {
@@ -109,13 +94,11 @@
     startOrder.forEach((el) => { el.hidden = !shown.includes(el); });
     [...shown, ...startOrder.filter((el) => !shown.includes(el))].forEach((el) => projectsBox.append(el));
     empty.hidden = shown.length > 0;
-    syncChips();
   }
 
   function restoreProjects() {
     startOrder.forEach((el) => { el.hidden = false; projectsBox.append(el); });
     empty.hidden = true;
-    syncChips();
   }
 
   const clampSize = (n) => Math.min(220, Math.max(12, n));
@@ -429,32 +412,25 @@
 
   /* ── Applying formulas to the page ────────────────────────────────────── */
 
-  let applying = false;
-
   function refresh() {
     memo = new Map();
-    applying = true;
-    try {
-      allProps().forEach((p) => {
-        if (p.output || p.behavior || !p.apply) return;
-        let value;
-        try {
-          value = read(p.control, p.name);
-          p.error = null;
-        } catch (e) {
-          p.error = e.message;
-          return; // the page keeps the last state that worked
-        }
-        if (p.formula === p.default) {
-          if (p.applied) { p.restore(); p.applied = false; }
-        } else {
-          p.apply(value);
-          p.applied = true;
-        }
-      });
-    } finally {
-      applying = false;
-    }
+    allProps().forEach((p) => {
+      if (p.output || p.behavior || !p.apply) return;
+      let value;
+      try {
+        value = read(p.control, p.name);
+        p.error = null;
+      } catch (e) {
+        p.error = e.message;
+        return; // the page keeps the last state that worked
+      }
+      if (p.formula === p.default) {
+        if (p.applied) { p.restore(); p.applied = false; }
+      } else {
+        p.apply(value);
+        p.applied = true;
+      }
+    });
     updateHash();
     if (isOpen) {
       syncInput();
@@ -489,8 +465,6 @@
     Object.keys(CONTROLS).forEach(resetControl);
     vars.clear();
     chained = 0;
-    applying = true;
-    try { site.setFilter('all', true); } finally { applying = false; }
     dirty = false;
     refresh();
     notify('App reset: every property is back to its original formula.', 'Success');
@@ -499,11 +473,12 @@
   const customized = () => vars.size > 0 || allProps().some((p) => !p.output && p.formula !== p.default);
 
   // The page tells the Studio when a visitor uses the ordinary controls.
-  site.hooks.filter = (area) => {
-    if (applying) return;
+  // A link to a project that a formula has hidden brings the whole gallery back.
+  site.hooks.reveal = () => {
     const p = CONTROLS.galProjects.props.Items;
-    p.formula = CHIP_FORMULAS[area] || 'Projects';
+    p.formula = p.default;
     p.ast = null;
+    p.error = null;
     refresh();
   };
   site.hooks.theme = (next) => {

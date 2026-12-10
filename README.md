@@ -19,25 +19,28 @@ interactions on top.
 | File | Purpose |
 | --- | --- |
 | `index.html` | All the content and markup |
-| `assets/site.css` | All the styles, including the print stylesheet that turns the page into a CV |
+| `assets/site.css` | All the styles, including the print stylesheet (the page on one sheet) |
 | `assets/site.js` | All the interactions (see below). No dependencies |
 | `assets/studio.js` | Studio mode, loaded only when someone opens it |
 | `assets/powerfx.js` | A small interpreter for a subset of Power Fx, used by Studio mode |
 | `assets/fonts/` | Atkinson Hyperlegible Next and Mono (variable, Latin subset), with their OFL licences |
 | `assets/shots/` | Project screenshots, in WebP: the full image and a 960-px-wide thumbnail for each |
-| `alessio-malerba-cv.pdf` | The CV, Power Platform version, linked from Experience, Contact, the footer and the palette |
+| `alessio-malerba-cv.pdf` | The CV, Power Platform version, linked from the hero, Experience, the footer and the palette |
 | `n0g4d.png` | Favicon and touch icon |
 | `og.png` | 1200×630 preview image for links shared on LinkedIn, Slack, etc. |
 | `CNAME` | Binds the apex domain `alessiomalerba.it`. **Do not delete**: removing it unbinds the custom domain on the next build |
 | `.nojekyll` | Serves the files verbatim, skipping Jekyll processing |
 
-The page runs: hero → `#services` (with `#pricing` and `#stack`) →
-`#experience` (with `#education`) → `#work` (open source: `#omega-connect`,
-`#omega-mcp`, `#ancorhash`, `#atlantysm`, `#pcf-mega-library`, `#crysm`) →
-`#contact` (with `#brief`).
+The page is a business card, not a CV: hero → `#services` (four lines) →
+`#work` (open source: `#omega-connect`, `#omega-mcp`, `#ancorhash`,
+`#atlantysm`, `#pcf-mega-library`, `#crysm`) → `#experience` (three roles) →
+`#contact`. Every project and every role is one line that opens; the full
+history is the CV. Nothing is open on arrival.
 
-Links to any of those ids open the right row, even if it is collapsed or hidden
-by a filter. Old links to `#ancorhash` and `#pricing` still work.
+Links to any of those ids open the right row, even if it is collapsed or a
+Studio formula has hidden it. Links to sections the page used to have
+(`#pricing`, `#stack`, `#education`, `#brief`) land on the section that took
+over; the map is `MOVED` in `site.js`.
 
 ## Design
 
@@ -48,9 +51,13 @@ dotted line; the backdrop behind the command palette is a one-bit checkerboard
 rather than a translucent grey. The light theme is the same stylesheet with the
 two variables swapped.
 
+- **Few words:** maximum contrast suits a poster, not a wall of text. The
+  page shows under 500 words before anything is opened and runs about four
+  screens on a laptop; a test fails if it grows past that. Detail lives in
+  rows that open, and in the CV.
 - **Type:** Atkinson Hyperlegible Next for everything, Atkinson Hyperlegible
-  Mono only for things that are literally data (the SHA-256 digests, the brief
-  preview, keyboard shortcuts). Both were designed by the Braille Institute for
+  Mono only for things that are literally data (the SHA-256 digests, formulas,
+  keyboard shortcuts). Both were designed by the Braille Institute for
   legibility, which suits a maximum-contrast page; the slashed zero is part of
   that.
 - **Layout:** each section is a title column and a content column. Content is
@@ -68,26 +75,22 @@ two variables swapped.
 All of them run on the visitor's device; nothing is sent anywhere.
 
 - **Command palette** (`⌘K` / `Ctrl K`, or the Menu button on small screens):
-  jump to any section or project, copy the email address, invert colours,
-  print. On touch screens it opens without popping up the keyboard.
+  jump to any section or project, copy the email address, download the CV,
+  invert colours. On touch screens it opens without popping up the keyboard.
 - **Invert colours:** remembered in `localStorage` and applied before first
   paint, so there is no flash.
 - **Live SHA-256** of the motto in the hero, and a hasher inside the Ancorhash
   entry: type text, choose or drop a file, compare against a digest you already
   have. It uses Web Crypto, with a small pure-JS fallback for pages opened over
   plain HTTP.
-- **Project filter** by area (AI agents, Web3, Power Platform).
 - **Screenshots** inside a project open full size in a viewer (arrow keys
   move between them, Esc closes). Without JavaScript a thumbnail is a plain
   link to the full image, and Ctrl/⌘-click opens it in a new tab either way.
   Images load only when their project is opened.
-- **Write a brief:** a few choices and a few lines turn into a draft in the
-  visitor's own mail app (a `mailto:` link). The "Start a … brief" buttons
-  preselect the kind of work.
 - **Download CV (PDF):** `alessio-malerba-cv.pdf`. To update the CV, replace
   the file and keep the name: links already sent around keep working. Printing
-  the page (Ctrl/⌘ P) still gives a clean two-page summary: name, contacts,
-  stack, experience, education and one line per project.
+  the page (Ctrl/⌘ P) gives the card on one sheet: name, contacts, the motto,
+  and one line per service, project and role.
 - **Studio mode** (the *fx Studio* button, the palette, or `#studio` in the
   address; screens at least 861 px wide, so not on phones): the page as a
   canvas app. Pick a control (`lblMotto`, `hshMotto`,
@@ -99,8 +102,9 @@ All of them run on the visitor's device; nothing is sent anywhere.
   properties after a dot, and the signature of the function you are in
   (Ctrl+Space lists everything; Enter or Tab takes a suggestion, Esc closes
   the list). Formulas react to each other, errors read like the ones in
-  Power Apps, and *Reset app* or a reload undoes everything. The filter chips
-  and the invert button write the matching formula. The `Ancorhash` connector
+  Power Apps, and *Reset app* or a reload undoes everything. The invert
+  button writes the matching formula, and a link to a project that a formula
+  has hidden brings the whole gallery back. The `Ancorhash` connector
   answers `Ancorhash.Status()` and says plainly that `Ancorhash.Verify()`
   isn't connected until ancorhash.io is online.
 - **Permalinks:** a `#` beside each section title. The target comes from the
@@ -119,14 +123,14 @@ python3 -m http.server 8000
 
 ## Editing
 
-- **Contact address:** `info@alessiomalerba.it` appears 11 times in
-  `index.html` (links, copy buttons, structured data) and once in
+- **Contact address:** `info@alessiomalerba.it` appears 8 times in
+  `index.html` (links, the copy button, structured data) and once in
   `assets/site.js` (`EMAIL`). Change them together.
 - **A new project:** copy one of the `<details class="entry entry-named
-  project">` blocks in `#work`, give it a new `id`, set `data-areas` (space
-  separated: `agents`, `web3`, `power-platform`) and update the
-  `github.com/N0g4D/…` line inside it, which is what the printed CV shows. The
-  filter counts and the palette pick it up on their own.
+  project">` blocks in `#work`, give it a new `id`, set its area label and
+  `data-language` (Studio's `Projects` table reads both) and update the
+  `github.com/N0g4D/…` line inside it, which is what the printed page shows.
+  The palette and Studio's `Projects` table pick it up on their own.
 - **A screenshot:** save two WebP files in `assets/shots/`, the full image
   (up to 1600 px wide) as `<project>-<what>.webp` and a 960-px-wide copy as
   `<project>-<what>-960.webp`. Then add an `<li>` to the project's
@@ -146,8 +150,8 @@ python3 -m http.server 8000
   `<nav id="nav">` (the palette and the current-section highlight read the nav)
   and `data-anchor` on its title.
 - **What prints:** controlled by `.no-print`, `.print-only` and the `@media
-  print` block at the end of `site.css`. In `#services`, only elements with
-  the `cv` class print.
+  print` block at the end of `site.css`. Rows print closed, so the sheet is
+  the card, whatever the visitor had open.
 - **Controls that need JavaScript** carry `data-js hidden` in the markup and
   are revealed by the script, so visitors without it never see a dead button.
 

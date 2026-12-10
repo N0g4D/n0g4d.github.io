@@ -101,45 +101,19 @@
     button.addEventListener('click', () => copyFrom(button, button.dataset.copy, 'Email address'));
   });
 
-  /* ── Project filter ───────────────────────────────────────────────────── */
-
-  const filterButtons = $$('#filters [data-filter]');
-  const projects = $$('.project');
-  const inArea = (project, area) => area === 'all' || project.dataset.areas.split(' ').includes(area);
-  let currentFilter = 'all';
-
-  filterButtons.forEach((button) => {
-    const count = projects.filter((project) => inArea(project, button.dataset.filter)).length;
-    $('.count', button).textContent = String(count);
-  });
-
-  function setFilter(area, quiet) {
-    currentFilter = area;
-    let shown = 0;
-    projects.forEach((project) => {
-      const show = inArea(project, area);
-      project.hidden = !show;
-      if (show) shown += 1;
-    });
-    filterButtons.forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.filter === area));
-    });
-    if (!quiet) announce(`${shown} ${shown === 1 ? 'project' : 'projects'} shown`);
-    if (hooks.filter) hooks.filter(area);
-  }
-
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => setFilter(button.dataset.filter));
-  });
-
   /* ── Getting to a place on the page ───────────────────────────────────── */
 
-  // A target can sit inside a closed row or a filtered-out project.
+  const projects = $$('.project');
+
+  // Links to sections the page no longer has land on the one that took over.
+  const MOVED = { pricing: 'services', stack: 'services', education: 'experience', brief: 'contact' };
+
+  // A target can sit inside a closed row, or in a project the Studio has hidden.
   function prepare(id) {
-    const target = id ? document.getElementById(id) : null;
+    const target = id ? document.getElementById(MOVED[id] || id) : null;
     if (!target) return null;
     const project = target.closest('.project');
-    if (project && project.hidden) setFilter('all', true);
+    if (project && project.hidden && hooks.reveal) hooks.reveal();
     for (let el = target; el; el = el.parentElement) {
       if (el.tagName === 'DETAILS' && !el.open) el.open = true;
     }
@@ -209,16 +183,25 @@
 
   if ('IntersectionObserver' in window) {
     const crossing = new Set();
+    // The last section is short: at the end of the page it is the current
+    // one, even though it never climbs as far as the reading line.
+    const atEnd = () => window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+    let wasAtEnd = false;
+    const update = () => {
+      wasAtEnd = atEnd();
+      const current = wasAtEnd ? sections[sections.length - 1] : sections.find((section) => crossing.has(section.id));
+      setCurrent(current ? current.id : '');
+    };
     // The "reading line" sits a third of the way down the viewport.
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) crossing.add(entry.target.id);
         else crossing.delete(entry.target.id);
       });
-      const current = sections.find((section) => crossing.has(section.id));
-      setCurrent(current ? current.id : '');
+      update();
     }, { rootMargin: '-34% 0px -65% 0px' });
     sections.forEach((section) => observer.observe(section));
+    window.addEventListener('scroll', () => { if (atEnd() !== wasAtEnd) update(); }, { passive: true });
   }
 
   /* ── SHA-256 ──────────────────────────────────────────────────────────── */
@@ -430,60 +413,6 @@
 
   hashTyped();
 
-  /* ── Brief: a draft for the visitor's own mail app ────────────────────── */
-
-  const briefForm = $('#brief-form');
-  const briefPreview = $('#brief-preview');
-  const briefOpen = $('#brief-open');
-
-  const KINDS = {
-    consulting: { subject: 'Consulting enquiry', need: 'consulting: an assessment, a review or advice' },
-    project: { subject: 'Project enquiry', need: 'a project with a defined scope' },
-    retainer: { subject: 'Retainer enquiry', need: 'a retainer: ongoing capacity with my team' },
-    unsure: { subject: 'Enquiry', need: 'not sure yet, let\'s talk' },
-  };
-
-  function draftBrief() {
-    const data = new FormData(briefForm);
-    const kind = KINDS[data.get('kind')] || KINDS.unsure;
-    const areas = data.getAll('area');
-    const about = String(data.get('about') || '').trim();
-    const from = String(data.get('from') || '').trim();
-
-    const subject = areas.length ? `${kind.subject}: ${areas.join(', ')}` : kind.subject;
-    const lines = ['Hello Alessio,', '', `I'm looking for: ${kind.need}`];
-    if (areas.length) lines.push(`Area: ${areas.join(', ')}`);
-    lines.push(`Timing: ${data.get('timing')}`);
-    if (about) lines.push('', about);
-    if (from) lines.push('', from);
-    return { subject, body: lines.join('\n') };
-  }
-
-  function refreshBrief() {
-    const { subject, body } = draftBrief();
-    briefPreview.textContent = `To: ${EMAIL}\nSubject: ${subject}\n\n${body}`;
-    const query = `subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
-    briefOpen.href = `mailto:${EMAIL}?${query}`;
-  }
-
-  briefForm.addEventListener('input', refreshBrief);
-  briefForm.addEventListener('change', refreshBrief);
-  briefForm.addEventListener('submit', (event) => event.preventDefault());
-  $('#brief-copy').addEventListener('click', (event) => {
-    copyFrom(event.currentTarget, briefPreview.textContent, 'Draft');
-  });
-
-  // "Start a project brief" and its siblings preselect the kind of work.
-  $$('[data-brief]').forEach((link) => {
-    link.addEventListener('click', () => {
-      const option = $(`input[name="kind"][value="${link.dataset.brief}"]`, briefForm);
-      if (option) option.checked = true;
-      refreshBrief();
-    });
-  });
-
-  refreshBrief();
-
   /* ── Screenshots: the full image in a viewer ──────────────────────────── */
 
   // Without this script, a thumbnail is a plain link to the full image.
@@ -540,23 +469,6 @@
   });
   viewer.addEventListener('close', () => viewerImg.removeAttribute('src'));
 
-  /* ── Printing: every row open, every project shown ───────────────────── */
-
-  let openedForPrint = [];
-  let filterBeforePrint = 'all';
-
-  window.addEventListener('beforeprint', () => {
-    filterBeforePrint = currentFilter;
-    setFilter('all', true);
-    openedForPrint = $$('details:not([open])');
-    openedForPrint.forEach((row) => { row.open = true; });
-  });
-  window.addEventListener('afterprint', () => {
-    openedForPrint.forEach((row) => { row.open = false; });
-    openedForPrint = [];
-    setFilter(filterBeforePrint, true);
-  });
-
   /* ── Command palette (and, on small screens, the menu) ────────────────── */
 
   const palette = $('#palette');
@@ -577,9 +489,6 @@
   navLinks.forEach((link) => {
     command('Go to', link.textContent.trim(), () => goTo(link.hash.slice(1)));
   });
-  command('Go to', 'How we can work', () => goTo('pricing'), '', 'pricing engagement consulting project retainer rates');
-  command('Go to', 'Stack', () => goTo('stack'), '', 'technologies skills tools');
-  command('Go to', 'Training and education', () => goTo('education'), '', 'degree certifications pl-600 pl-400');
 
   projects.forEach((project) => {
     command('Projects', $('h3', project).textContent, () => goTo(project.id), $('.area', project).textContent, $('.gist', project).textContent);
@@ -590,7 +499,6 @@
     announce(ok ? 'Email address copied' : `Email address could not be copied. It is ${EMAIL}`);
   }, EMAIL, 'contact mail');
   command('Do', 'Write an email', () => { location.href = `mailto:${EMAIL}`; }, '', 'contact mail');
-  command('Do', 'Write a brief', () => goTo('brief'), '', 'contact enquiry quote');
   command('Do', 'Hash a text or a file', () => goTo('hasher'), 'SHA-256', 'ancorhash digest verify checksum');
   command('Do', 'Invert colours', invert, '', 'theme dark light black white');
   command('Do', 'Open or close Studio', () => toggleStudio(), 'Power Fx', 'power apps canvas formula fx edit play', () => studioWide.matches);
@@ -794,9 +702,7 @@
     goTo,
     announce,
     copyText,
-    setFilter,
     projects,
-    filterButtons,
     encoder,
     email: EMAIL,
     studioButton,

@@ -43,8 +43,6 @@
   --section: clamp(2rem, 3.4vw, 2.875rem);   /* 32–46px, section titles */
   --display: clamp(2.5rem, 7.3vw, 6.75rem);  /* 40–108px, the motto */
 
-  --sub: clamp(1.5rem, 2.2vw, 1.875rem);     /* 24–30px, titles inside a section */
-
   --studio: #742774;                         /* Studio mode only */
 
   --gutter: clamp(20px, 4.2vw, 56px);
@@ -192,16 +190,6 @@ kbd {
   user-select: none;
 }
 .chip:hover { background: var(--ink); color: var(--paper); }
-.chip[aria-pressed="true"],
-.opt input:checked + .chip { background: var(--ink); color: var(--paper); }
-.opt input:focus-visible + .chip { outline: 2px solid var(--ink); outline-offset: 3px; }
-.chip .count { font-family: var(--mono); font-weight: 400; }
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
 
@@ -314,7 +302,7 @@ kbd {
 
 /* ── Hero ───────────────────────────────────────────────────────────────── */
 
-.hero { padding-block: clamp(36px, 6vw, 80px) clamp(56px, 8vw, 104px); }
+.hero { padding-block: clamp(36px, 6vw, 80px) clamp(48px, 6vw, 80px); }
 
 .byline {
   font-size: var(--lead);
@@ -428,7 +416,7 @@ kbd {
 /* ── Sections ───────────────────────────────────────────────────────────── */
 
 .section {
-  padding-block: clamp(44px, 6vw, 80px) clamp(56px, 7vw, 96px);
+  padding-block: clamp(40px, 5vw, 64px) clamp(48px, 6vw, 80px);
   border-top: 2px solid var(--ink);
 }
 
@@ -453,7 +441,6 @@ kbd {
   margin-top: 20px;
   font-size: var(--small);
 }
-.section-head .chips { margin-top: 20px; }
 
 .intro {
   max-width: 34em;
@@ -461,16 +448,7 @@ kbd {
   line-height: 1.45;
 }
 
-.sub {
-  margin-top: clamp(48px, 6vw, 72px);
-  font-size: var(--sub);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-.sub + p { margin-top: 10px; max-width: 34em; }
-
 .block { margin-top: clamp(24px, 3vw, 36px); }
-.narrow { max-width: 40rem; }
 
 /* ── Rows: a term on the left, what it means on the right ───────────────── */
 
@@ -480,28 +458,16 @@ kbd {
   display: grid;
   grid-template-columns: var(--term) minmax(0, 1fr);
   gap: 8px 32px;
-  padding-block: 22px;
+  padding-block: 20px;
   border-top: 1px dotted var(--ink);
 }
-.row h3,
-.row h4,
-.row dt {
+.row h3 {
   font-size: var(--title);
   font-weight: 700;
   line-height: 1.2;
   text-wrap: balance;
 }
-.row .billing { margin-top: 6px; font-size: var(--small); }
-.row .billing + p { margin-top: 14px; }
-.row .text > * + * { margin-top: 12px; }
-.row .text > h4 + * { margin-top: 6px; }
-.row .dashed li + li { margin-top: 6px; }
 .when { font-variant-numeric: tabular-nums; }
-
-/* Tight rows, for lists of names rather than prose. */
-.rows-tight .row { padding-block: 14px; }
-.rows-tight dt { font-size: var(--body); }
-.rows-tight dd { font-size: var(--small); }
 
 .keys { font-size: var(--small); }
 .keys b { font-weight: 700; }
@@ -532,7 +498,7 @@ kbd {
   gap: 4px 32px;
   align-items: start;
   margin-inline: calc(var(--pad) * -1);
-  padding: 20px var(--pad);
+  padding: 18px var(--pad);
   list-style: none;
   cursor: pointer;
 }
@@ -587,6 +553,16 @@ kbd {
 .entry-body > h4 + * { margin-top: 10px; }
 
 .note { margin-top: 24px; font-size: var(--small); }
+
+/* The address, set like the motto: the one thing to take away. */
+.mail {
+  margin-top: clamp(20px, 3vw, 32px);
+  font-size: clamp(1.375rem, 5.6vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.mail a { text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
 
 /* ── Hasher ─────────────────────────────────────────────────────────────── */
 
@@ -837,18 +813,9 @@ html.studio-on { scroll-padding-top: calc(var(--header-h) + 150px); }
 
 /* ── Forms ──────────────────────────────────────────────────────────────── */
 
-label,
-legend {
+label {
   display: block;
-  padding: 0;
   font-weight: 700;
-}
-
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .field { display: grid; gap: 8px; }
@@ -874,19 +841,6 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-}
-
-.brief {
-  margin-top: 20px;
-  display: grid;
-  gap: 24px;
-}
-.brief-preview {
-  padding: 16px;
-  border: 1px dotted var(--ink);
-  font: 400 0.9375rem/1.5 var(--mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 /* ── Command palette ────────────────────────────────────────────────────── */
@@ -1033,8 +987,6 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
 
 @media (forced-colors: active) {
   .btn-solid,
-  .chip[aria-pressed="true"],
-  .opt input:checked + .chip,
   .nav a[aria-current="true"],
   .palette-list [role="option"][aria-selected="true"],
   .verdict[data-state="match"] {
@@ -1044,11 +996,10 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   }
 }
 
-/* ── Print: the page as a CV, ink on paper ──────────────────────────────── */
+/* ── Print: the card on one sheet, ink on paper ─────────────────────────── */
 
-/* Prints as a two-page CV: name and contacts, summary, stack, experience,
-   education, and one line per project. Services, rates, the brief and the
-   project write-ups stay on screen. */
+/* Name and contacts, the motto, the summary, then one line per service,
+   project and role. The full history is the CV, which is its own PDF. */
 @media print {
   :root,
   :root[data-theme="light"] {
@@ -1058,11 +1009,10 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
     --small: 8pt;
     --lead: 10pt;
     --title: 10pt;
-    --sub: 11.5pt;
-    --section: 12.5pt;
-    --display: 19pt;
+    --section: 12pt;
+    --display: 21pt;
     --gutter: 0px;
-    --term: 22%;
+    --term: 31%;
     color-scheme: light;
   }
 
@@ -1078,62 +1028,46 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   .toast,
   .anchor,
   .marker,
-  #contact,
-  .site-footer,
+  .area,
+  .entry-body,
   .section-body > .intro,
-  .project .entry-body,
-  .entry-dated .gist-more,
-  #services .section-head,
-  #services .section-body > :not(.cv) { display: none !important; }
+  #contact,
+  .site-footer { display: none !important; }
 
   .print-only { display: block; }
 
   body { line-height: 1.38; }
   .wrap { max-width: none; padding: 0; }
 
-  .hero { padding: 0 0 8pt; }
-  .byline { font-size: 15pt; }
+  .hero { padding: 0 0 9pt; }
+  .byline { font-size: 13pt; }
   .byline + .print-only { margin-top: 3pt; font-size: var(--small); }
-  .motto { margin-top: 10pt; line-height: 1.02; letter-spacing: -0.02em; }
+  .motto { margin-top: 11pt; line-height: 1.04; letter-spacing: -0.02em; }
   .motto span + span { margin-top: 0.06em; }
-  .hero-grid { grid-template-columns: 3fr 2fr; gap: 16pt; margin-top: 10pt; }
-  .lead p { font-size: var(--lead); line-height: 1.4; }
-  .lead p + p { margin-top: 5pt; }
+  .hero-grid { grid-template-columns: 5fr 3fr; gap: 16pt; margin-top: 11pt; }
+  .lead p { max-width: none; font-size: var(--lead); line-height: 1.4; }
   .ledger > div { padding-block: 2pt; }
 
-  /* Sections stack at full width: a rule, a title, the content. */
-  .section { padding: 8pt 0 3pt; border-top-width: 1pt; }
+  /* Sections stack at full width: a rule, a title, the rows. */
+  .section { padding: 8pt 0 4pt; border-top-width: 1pt; }
   .section-grid { display: block; }
-  .section-head { position: static; margin-bottom: 2pt; }
-  .section-head h2,
-  #stack { font-size: var(--section); letter-spacing: 0; }
-  #stack { margin: 0 0 2pt; }
-  .sub { margin-top: 10pt; font-size: var(--sub); letter-spacing: 0; }
+  .section-head { position: static; }
+  .section-head h2 { font-size: var(--section); letter-spacing: 0; }
   .block { margin-top: 4pt; }
 
-  .row { gap: 2pt 12pt; padding-block: 5pt; }
-  .rows-tight .row { padding-block: 3pt; }
-  .rows-tight dt,
-  .rows-tight dd { font-size: var(--small); }
-
-  .entry > summary,
-  .entry-body { grid-template-columns: var(--term) minmax(0, 1fr); column-gap: 12pt; }
-  .entry > summary { margin: 0; padding: 6pt 0 2pt; row-gap: 1pt; }
-  .entry-body { padding-block: 2pt 6pt; }
-  .entry-body > * + * { margin-top: 4pt; }
-  .entry-body > * + h4 { margin-top: 7pt; }
-  .entry-body > h4 + * { margin-top: 3pt; }
-  .dashed li + li { margin-top: 2pt; }
-
-  .project > summary { padding-block: 4pt; }
-  .entry-named .gist { grid-row: 1; }
-  .entry-named .repo { grid-column: 2; grid-row: 2; font-size: var(--small); }
-  .note { margin-top: 6pt; }
+  .row { gap: 2pt 12pt; padding-block: 4pt; }
+  .entry > summary {
+    grid-template-columns: var(--term) minmax(0, 1fr);
+    gap: 1pt 12pt;
+    margin: 0;
+    padding: 4pt 0;
+  }
+  /* A project: its name over its repository, beside what it is. */
+  .entry-named .repo { grid-column: 1; grid-row: 2; font-size: var(--small); }
+  .note { margin-top: 5pt; }
 
   .row,
   .entry > summary,
-  .ledger > div,
-  .dashed li { break-inside: avoid; }
-  h2, h3, h4,
-  .entry-dated > summary { break-after: avoid; }
+  .ledger > div { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
 }
