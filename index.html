@@ -79,7 +79,7 @@
                     <span>Studio</span>
                 </button>
                 <button type="button" class="tool" id="open-palette" aria-haspopup="dialog" data-js hidden>
-                    <span class="tool-wide">Commands</span><span class="tool-narrow">Menu</span>
+                    <span class="tool-wide vh">Commands</span><span class="tool-narrow">Menu</span>
                     <kbd id="palette-kbd">Ctrl K</kbd>
                 </button>
                 <button type="button" class="tool" id="invert" aria-pressed="false" data-js hidden>
@@ -94,7 +94,7 @@
 
         <!-- ─── HERO ─── -->
         <section class="hero" id="top" aria-labelledby="who">
-            <div class="wrap">
+            <div class="wrap poster">
                 <h1 class="byline" id="who"><strong>Alessio Malerba</strong>, senior Power Platform solution architect and pro-dev security specialist</h1>
                 <p class="print-only">info@alessiomalerba.it, alessiomalerba.it, github.com/N0g4D, linkedin.com/in/alessiomalerba-tech</p>
 
@@ -105,17 +105,18 @@
                     <span class="digest" id="motto-digest" aria-hidden="true"></span>
                     <p class="proof-note prose"><span id="proof-alg">SHA-256</span> of the sentence above, computed in your browser a moment ago. Change a comma and it stops matching. <a href="#hasher">Hash your own text or file</a>.</p>
                 </div>
+            </div>
 
-                <div class="hero-grid">
-                    <div class="lead prose">
-                        <p>I'm a Microsoft-certified solution architect <span class="nowrap">(PL-600)</span> with a computer science degree and a background in offensive security. As an independent consultant I help banking, energy and enterprise teams retire technical debt and extend Power Platform with real code.</p>
-                        <div class="actions no-print">
-                            <a class="btn btn-solid" id="hero-email" href="mailto:info@alessiomalerba.it">Email info@alessiomalerba.it</a>
-                            <a class="btn" href="alessio-malerba-cv.pdf" download>Download CV (PDF)</a>
-                        </div>
+            <div class="wrap hero-grid">
+                <div class="lead prose">
+                    <p>I'm a Microsoft-certified solution architect <span class="nowrap">(PL-600)</span> with a computer science degree and a background in offensive security. As an independent consultant I help banking, energy and enterprise teams retire technical debt and extend Power Platform with real code.</p>
+
+                    <div class="actions no-print">
+                        <a class="btn btn-solid" id="hero-email" href="mailto:info@alessiomalerba.it">Email info@alessiomalerba.it</a>
+                        <a class="btn" href="alessio-malerba-cv.pdf" download>Download CV (PDF)</a>
                     </div>
 
-                    <dl class="ledger prose">
+                    <dl class="ledger">
                         <div><dt>Based</dt><dd>Genoa, Italy, remote</dd></div>
                         <div><dt>Status</dt><dd>Available for contracts</dd></div>
                         <div><dt>Certified</dt><dd>PL-600, PL-400</dd></div>
@@ -123,6 +124,9 @@
                         <div class="no-print"><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/alessiomalerba-tech/" rel="noopener me">alessiomalerba-tech</a></dd></div>
                     </dl>
                 </div>
+
+                <!-- Drawn by site.css with the page's own ink: no background, one file per theme. -->
+                <div class="portrait no-print" role="img" aria-label="A smiling pomegranate, Alessio's avatar on GitHub, drawn in dots."></div>
             </div>
         </section>
 
@@ -133,28 +137,24 @@
                     <h2 id="services-h" data-anchor="services">Services</h2>
                 </header>
 
-                <div class="section-body prose">
-                    <p class="intro">Low-code delivery speed with pro-dev standards: source control, pipelines, code review and a security model designed before the first screen is built.</p>
-
-                    <div class="rows block">
-                        <article class="row">
-                            <h3>Legacy modernisation</h3>
-                            <p>Blue Prism to Power Automate Desktop, Microsoft Access to Power Apps on SQL Server.</p>
-                        </article>
-                        <article class="row">
-                            <h3>Architecture and portals</h3>
-                            <p>Dataverse data models, B2B and B2C portals on Power Pages, backend flows integrated with the ERP you already run.</p>
-                        </article>
-                        <article class="row">
-                            <h3>Pro-dev extensibility and ALM</h3>
-                            <p>PCF controls in React and TypeScript, C# and Node.js backends, custom connectors, Azure DevOps pipelines.</p>
-                        </article>
-                        <article class="row">
-                            <h3>Security, governance and AI</h3>
-                            <p>Dataverse security, DLP policies, tenant governance, Copilot Studio and Azure AI.</p>
-                        </article>
-                    </div>
-                </div>
+                <ul class="section-body offers">
+                    <li>
+                        <h3>Legacy modernisation</h3>
+                        <p>Blue Prism to Power Automate Desktop, Microsoft Access to Power Apps on SQL Server.</p>
+                    </li>
+                    <li>
+                        <h3>Architecture and portals</h3>
+                        <p>Dataverse data models, B2B and B2C portals on Power&nbsp;Pages, backend flows integrated with the ERP you already run.</p>
+                    </li>
+                    <li>
+                        <h3>Pro-dev extensibility and ALM</h3>
+                        <p>PCF controls in React and TypeScript, C# and Node.js&nbsp;backends, custom connectors, Azure&nbsp;DevOps pipelines.</p>
+                    </li>
+                    <li>
+                        <h3>Security, governance and AI</h3>
+                        <p>Dataverse security, DLP policies, tenant governance, Copilot&nbsp;Studio and Azure&nbsp;AI.</p>
+                    </li>
+                </ul>
             </div>
         </section>
 
@@ -163,12 +163,15 @@
             <div class="wrap section-grid">
                 <header class="section-head">
                     <h2 id="work-h" data-anchor="work">Open source</h2>
+                    <!-- One drawing per project (assets/plates/<id>.png); site.js shows the one you are reading. -->
+                    <div class="reading no-print" id="reading" aria-hidden="true" data-js hidden>
+                        <p></p>
+                        <div class="mark"></div>
+                    </div>
                 </header>
 
                 <div class="section-body prose">
-                    <p class="intro">My open-source work sits where enterprise delivery meets two other worlds: AI agents, and verifiable, privacy-preserving systems on EVM chains.</p>
-
-                    <div class="entries block" id="projects">
+                    <div class="entries" id="projects">
 
                         <details class="entry entry-named project" id="omega-connect" data-language="Python">
                             <summary>
@@ -328,16 +331,14 @@
             <div class="wrap section-grid">
                 <header class="section-head">
                     <h2 id="experience-h" data-anchor="experience">Experience</h2>
-                    <p class="aside no-print"><a class="btn btn-small" href="alessio-malerba-cv.pdf" download>Download CV (PDF)</a></p>
                 </header>
 
                 <div class="section-body prose">
-                    <p class="intro">Regulated industries, Tier-1 clients and systems that were already in production when I arrived.</p>
-
-                    <div class="entries block">
+                    <!-- Bars in months since November 2022; site.js keeps --now current. -->
+                    <div class="entries timeline" id="timeline" style="--now: 49">
                         <details class="entry entry-dated">
                             <summary>
-                                <span class="when">May 2026 – now</span>
+                                <span class="when" style="--from: 42; --to: var(--now)">May 2026 – now</span>
                                 <h3>Independent solution architect and tech lead</h3>
                                 <span class="gist">Freelance, remote. Legacy modernisation in banking, architectural refactoring and pro-dev integrations.</span>
                                 <span class="marker" aria-hidden="true"></span>
@@ -360,9 +361,9 @@
 
                         <details class="entry entry-dated">
                             <summary>
-                                <span class="when">2025 – 2026</span>
-                                <h3>Microsoft Solution Architect</h3>
-                                <span class="gist">Protiviti, hybrid. Power Pages portals for 200+ active users, and a custom ERP that cut process execution time by roughly 40%.</span>
+                                <span class="when" style="--from: 30; --to: 42">2025 – 2026</span>
+                                <h3>Microsoft Solution Architect, <span class="org">Protiviti</span></h3>
+                                <span class="gist">Hybrid. Power Pages portals for 200+ active users, and a custom ERP that cut process execution time by roughly 40%.</span>
                                 <span class="marker" aria-hidden="true"></span>
                             </summary>
                             <div class="entry-body">
@@ -376,9 +377,9 @@
 
                         <details class="entry entry-dated">
                             <summary>
-                                <span class="when">2022 – 2025</span>
-                                <h3>Power Platform Engineer</h3>
-                                <span class="gist">Cluster Reply, hybrid. 10+ end-to-end Power Platform solutions for Tier-1 energy and banking clients.</span>
+                                <span class="when" style="--from: 0; --to: 30">2022 – 2025</span>
+                                <h3>Power Platform Engineer, <span class="org">Cluster Reply</span></h3>
+                                <span class="gist">Hybrid. 10+ end-to-end Power Platform solutions for <span class="nowrap">Tier-1</span> energy and banking clients.</span>
                                 <span class="marker" aria-hidden="true"></span>
                             </summary>
                             <div class="entry-body">
@@ -390,43 +391,42 @@
                             </div>
                         </details>
                     </div>
+
+                    <p class="note no-print">Training, certifications and the full history are in the <a href="alessio-malerba-cv.pdf" download>CV (PDF)</a>.</p>
                 </div>
             </div>
         </section>
 
         <!-- ─── CONTACT ─── -->
-        <section class="section" id="contact" aria-labelledby="contact-h">
-            <div class="wrap section-grid">
-                <header class="section-head">
-                    <h2 id="contact-h" data-anchor="contact">Contact</h2>
-                </header>
+        <section class="section inverted" id="contact" aria-labelledby="contact-h">
+            <div class="wrap prose">
+                <div class="section-grid">
+                    <header class="section-head">
+                        <h2 id="contact-h" data-anchor="contact">Contact</h2>
+                    </header>
+                    <p class="section-body intro">Available for architecture and advisory contracts: consulting, fixed-scope projects or a monthly retainer. Write for an initial call: no commitment, and a reply within 24 hours.</p>
+                </div>
 
-                <div class="section-body prose">
-                    <p class="intro">Available for architecture and advisory contracts: consulting, fixed-scope projects or a monthly retainer. Write for an initial call: no commitment, and a reply within 24 hours.</p>
+                <p class="mail"><a href="mailto:info@alessiomalerba.it">info@alessiomalerba.it</a></p>
 
-                    <p class="mail"><a href="mailto:info@alessiomalerba.it">info@alessiomalerba.it</a></p>
-
-                    <div class="actions no-print" data-js hidden>
-                        <button type="button" class="btn" data-copy="info@alessiomalerba.it">Copy address</button>
-                    </div>
+                <div class="actions no-print" data-js hidden>
+                    <button type="button" class="btn" data-copy="info@alessiomalerba.it">Copy address</button>
                 </div>
             </div>
         </section>
     </main>
 
     <!-- ─── FOOTER ─── -->
-    <footer class="site-footer">
+    <footer class="site-footer inverted">
         <div class="wrap">
-            <p>&copy; 2026 Alessio Malerba. PL-600. Genoa, Italy.</p>
+            <p class="claim no-print">No trackers, no cookies, nothing loaded from third parties. Don't take my word for it: open the network tab.</p>
             <ul class="no-print">
                 <li><a href="https://github.com/N0g4D" rel="noopener me">GitHub</a></li>
                 <li><a href="https://www.linkedin.com/in/alessiomalerba-tech/" rel="noopener me">LinkedIn</a></li>
-                <li><a href="mailto:info@alessiomalerba.it">Email</a></li>
                 <li><a href="alessio-malerba-cv.pdf" download>CV (PDF)</a></li>
                 <li data-js hidden><button type="button" class="linklike" data-action="palette">Commands</button></li>
                 <li class="wide-only" data-js hidden><button type="button" class="linklike" data-action="studio">Studio</button></li>
             </ul>
-            <p class="claim no-print">No trackers, no cookies, nothing loaded from third parties. Don't take my word for it: open the network tab.</p>
         </div>
     </footer>
 

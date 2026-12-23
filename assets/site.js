@@ -204,6 +204,55 @@
     window.addEventListener('scroll', () => { if (atEnd() !== wasAtEnd) update(); }, { passive: true });
   }
 
+  /* ── Drawings: one beside the project you are reading ─────────────────── */
+
+  const reading = $('#reading');
+
+  function drawMark(element, project) {
+    const url = `url("assets/plates/${project.id}.png")`;
+    element.style.webkitMaskImage = url;
+    element.style.maskImage = url;
+  }
+
+  function showMark(project) {
+    $('p', reading).textContent = $('h3', project).textContent;
+    drawMark($('.mark', reading), project);
+  }
+
+  projects.forEach((project) => {
+    const summary = $('summary', project);
+    // On narrow screens the same drawing opens the row (see .entry-body > .mark).
+    const mark = document.createElement('div');
+    mark.className = 'mark no-print';
+    drawMark(mark, project);
+    $('.entry-body', project).prepend(mark);
+    ['pointerenter', 'focus'].forEach((type) => summary.addEventListener(type, () => showMark(project)));
+    project.addEventListener('toggle', () => { if (project.open) showMark(project); });
+  });
+  showMark(projects[0]);
+
+  // Fetched ahead, so the first hover doesn't blink; and a drawing inside a
+  // row takes only the height it needs.
+  window.addEventListener('load', () => projects.forEach((project) => {
+    const image = new Image();
+    image.onload = () => { $('.mark', project).style.height = `${image.naturalHeight}px`; };
+    image.src = `assets/plates/${project.id}.png`;
+  }));
+
+  if ('IntersectionObserver' in window) {
+    // Without a pointer on the list, the drawing follows the scroll.
+    const line = new IntersectionObserver((entries) => {
+      const entry = entries.filter((e) => e.isIntersecting).pop();
+      if (entry && !$('.project > summary:hover')) showMark(entry.target);
+    }, { rootMargin: '-46% 0px -53% 0px' });
+    projects.forEach((project) => line.observe(project));
+  }
+
+  /* ── Timeline: today is where the current role ends ───────────────────── */
+
+  const today = new Date();
+  $('#timeline').style.setProperty('--now', (today.getFullYear() - 2022) * 12 + today.getMonth() - 10);
+
   /* ── SHA-256 ──────────────────────────────────────────────────────────── */
 
   /* sha256js:start */
