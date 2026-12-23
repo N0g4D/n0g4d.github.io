@@ -3,11 +3,12 @@
 
    Two colours and nothing in between. The interface has no greys:
    emphasis is size, weight or inversion; a quiet line is a dotted line;
-   "dimmed" is a one-bit checkerboard. Swapping --ink and --paper is the
-   whole light theme. Two exceptions, both on request: screenshots (grey on
-   the page, in colour on hover and in the viewer), and Studio mode, which
-   speaks the purple of Power Apps in exactly two places: the fx tile on its
-   button and its notifications.
+   "dimmed" is a one-bit checkerboard; a drawing is made of ink dots on the
+   bare page. Swapping --ink and --paper is the whole light theme.
+   Two exceptions, both on request: screenshots (grey on the page, in colour
+   on hover and in the viewer), and Studio mode, which speaks the purple of
+   Power Apps in exactly two places: the fx tile on its button and its
+   notifications.
    ========================================================================== */
 
 @font-face {
@@ -40,8 +41,12 @@
   --body: 1.0625rem;                         /* 17px */
   --lead: clamp(1.1875rem, 1.5vw, 1.375rem); /* 19–22px */
   --title: clamp(1.25rem, 1.6vw, 1.4375rem); /* 20–23px, row titles */
-  --section: clamp(2rem, 3.4vw, 2.875rem);   /* 32–46px, section titles */
-  --display: clamp(2.5rem, 7.3vw, 6.75rem);  /* 40–108px, the motto */
+  --offer: clamp(1.5rem, 2.7vw, 2.5rem);     /* 24–40px, services */
+  --section: clamp(2rem, 2.4vw, 2.125rem);   /* 32–34px, section titles */
+  --display: clamp(2.5rem, min(7.3vw, 14svh), 9rem); /* 40–144px, the motto */
+
+  /* White on black blooms, so running text goes a little lighter there. */
+  --text: 360;
 
   --studio: #742774;                         /* Studio mode only */
 
@@ -54,7 +59,23 @@
 :root[data-theme="light"] {
   --ink: #000;
   --paper: #fff;
+  --text: 400;
   color-scheme: light;
+}
+
+/* A block turned inside out: paper where the page has ink. */
+.inverted {
+  --ink: #000;
+  --paper: #fff;
+  --text: 400;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--text);
+}
+:root[data-theme="light"] .inverted {
+  --ink: #fff;
+  --paper: #000;
+  --text: 360;
 }
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
@@ -74,7 +95,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 var(--body)/1.55 var(--sans);
+  font: var(--text) var(--body)/1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -84,7 +105,7 @@ body {
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; text-wrap: balance; }
-p { text-wrap: pretty; }
+p, li, dd, .gist { text-wrap: pretty; }
 strong { font-weight: 700; }
 
 a { color: inherit; }
@@ -133,7 +154,7 @@ kbd {
 }
 
 .wrap {
-  max-width: 1240px;
+  max-width: max(1240px, min(80vw, 1520px));
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -216,7 +237,7 @@ kbd {
 }
 .wordmark:hover { background: var(--ink); color: var(--paper); }
 
-.crumb { display: none; white-space: nowrap; }
+.crumb { display: none; font-size: var(--small); white-space: nowrap; }
 .crumb::before { content: "/ "; }
 
 .nav {
@@ -236,7 +257,7 @@ kbd {
 
 .tools {
   display: flex;
-  gap: 8px;
+  gap: 2px;
 }
 
 .tool {
@@ -245,15 +266,15 @@ kbd {
   gap: 8px;
   min-height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--ink);
+  border: 0;
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 600 var(--small)/1 var(--sans);
+  font: 600 1em/1 var(--sans);
   cursor: pointer;
 }
 .tool:hover { background: var(--ink); color: var(--paper); }
-.tool kbd { font-size: 0.8125rem; font-weight: 400; white-space: nowrap; }
+.tool kbd { font-size: 0.875rem; font-weight: 400; white-space: nowrap; }
 .tool-studio[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .tool[aria-busy="true"] { cursor: progress; }
 .fx-glyph { font: italic 700 0.9375rem/1 var(--mono); }
@@ -267,13 +288,6 @@ kbd {
   font: italic 700 0.8125rem/1 var(--mono);
 }
 .tool-narrow { display: none; }
-
-/* With the Studio button, the shortcut hint no longer fits beside the nav. */
-@media (min-width: 861px) and (max-width: 1000px) {
-  .tool kbd { display: none; }
-  .bar { gap: 12px; }
-  .nav a { padding-inline: 7px; }
-}
 
 /* Half ink, half paper: the whole theme in one glyph. */
 .glyph-invert {
@@ -302,7 +316,20 @@ kbd {
 
 /* ── Hero ───────────────────────────────────────────────────────────────── */
 
-.hero { padding-block: clamp(36px, 6vw, 80px) clamp(48px, 6vw, 80px); }
+/* On a portrait screen the motto has the height to be larger: 12vw is the
+   widest at which "everything else." still fits on one line. */
+@media (max-aspect-ratio: 1/1) {
+  :root { --display: clamp(2.25rem, min(12vw, 12svh), 9rem); }
+}
+
+/* First a poster: the motto, and its digest at the foot like an imprint. It
+   fills the window, so nothing below is cut in half by the edge. */
+.poster {
+  display: flex;
+  flex-direction: column;
+  min-height: min(calc(100svh - var(--header-h) - 1px), 1200px);
+  padding-block: clamp(32px, 5.4vw, 80px) 26px;
+}
 
 .byline {
   font-size: var(--lead);
@@ -318,6 +345,7 @@ kbd {
   line-height: 0.97;
   letter-spacing: -0.035em;
   text-wrap: balance;
+  padding-bottom: clamp(28px, 3vw, 40px); /* the digest never touches it */
 }
 .motto span { display: block; }
 .motto span + span { margin-top: 0.14em; }
@@ -327,7 +355,7 @@ kbd {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 8px 28px;
-  margin-top: clamp(24px, 3vw, 40px);
+  margin-top: auto;
   padding-top: 14px;
   border-top: 1px dotted var(--ink);
   font-size: var(--small);
@@ -343,13 +371,14 @@ kbd {
   font-variant-ligatures: none;
   line-height: 1.5;
 }
+.proof .digest { font-size: min(1em, 3.9vw); } /* 35 characters a line, down to 320px */
 .digest b { font-weight: 400; }
 
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 40px var(--gutter);
-  margin-top: clamp(40px, 5vw, 72px);
+  gap: 32px var(--gutter);
+  padding-block: clamp(40px, 5vw, 64px) clamp(48px, 6vw, 80px);
 }
 
 .lead p {
@@ -357,7 +386,7 @@ kbd {
   font-size: var(--lead);
   line-height: 1.45;
 }
-.lead p + p { margin-top: 0.8em; }
+.lead .ledger { margin-top: clamp(28px, 3vw, 40px); }
 
 .actions {
   display: flex;
@@ -365,6 +394,56 @@ kbd {
   gap: 10px;
   margin-top: 32px;
 }
+
+/* ── Drawings in one bit ────────────────────────────────────────────────── */
+
+/* A drawing is a mask, and the page's ink shows through it: white on black,
+   black on white, never a box around it. Never scaled either: a dot stays a
+   dot at any width. */
+.mark,
+.portrait {
+  background: var(--ink);
+  -webkit-mask: 0 0 / auto no-repeat;
+  mask: 0 0 / auto no-repeat;
+  image-rendering: pixelated;
+  forced-color-adjust: none;
+}
+.mark { width: 224px; height: 290px; }
+
+/* The avatar stands in a pool of light, or casts a shadow on the light theme.
+   It may reach into the gutter: there is nothing there to touch. */
+.portrait {
+  align-self: end;
+  justify-self: end;
+  width: 482px;
+  height: 448px;
+  margin-left: calc(-1 * var(--gutter));
+  -webkit-mask-image: url("plates/avatar-dark.png");
+  mask-image: url("plates/avatar-dark.png");
+}
+:root[data-theme="light"] .portrait {
+  -webkit-mask-image: url("plates/avatar-light.png");
+  mask-image: url("plates/avatar-light.png");
+}
+@media (max-width: 1260px) {
+  .portrait {
+    width: 320px;
+    height: 298px;
+    -webkit-mask-image: url("plates/avatar-dark-small.png");
+    mask-image: url("plates/avatar-dark-small.png");
+  }
+  :root[data-theme="light"] .portrait {
+    -webkit-mask-image: url("plates/avatar-light-small.png");
+    mask-image: url("plates/avatar-light-small.png");
+  }
+}
+
+.reading p { margin-top: 6px; }
+.reading .mark { margin-top: 24px; }
+
+/* Without a column to stand in, the drawing opens its project's row instead. */
+.entry-body > .mark { margin: 12px 0 20px; }
+@media (min-width: 961px) { .entry-body > .mark { display: none; } }
 
 /* ── Permalinks ─────────────────────────────────────────────────────────── */
 
@@ -382,7 +461,7 @@ kbd {
 :hover > .anchor,
 .anchor:focus-visible { opacity: 1; }
 .anchor:hover { background: var(--ink); color: var(--paper); }
-@media (hover: none) { .anchor { opacity: 1; } }
+@media (hover: none) { .anchor { display: none; } }
 
 /* ── Ledger: short facts joined by dot leaders ──────────────────────────── */
 
@@ -424,7 +503,7 @@ kbd {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   gap: 32px var(--gutter);
-  align-items: start;
+  align-items: first baseline; /* the title sits on the first line beside it */
 }
 
 .section-head {
@@ -437,10 +516,6 @@ kbd {
   line-height: 1.02;
   letter-spacing: -0.025em;
 }
-.section-head .aside {
-  margin-top: 20px;
-  font-size: var(--small);
-}
 
 .intro {
   max-width: 34em;
@@ -448,25 +523,21 @@ kbd {
   line-height: 1.45;
 }
 
-.block { margin-top: clamp(24px, 3vw, 36px); }
+/* ── Offers: what I do, in large type ───────────────────────────────────── */
 
-/* ── Rows: a term on the left, what it means on the right ───────────────── */
-
-.rows { border-bottom: 1px dotted var(--ink); }
-
-.row {
-  display: grid;
-  grid-template-columns: var(--term) minmax(0, 1fr);
-  gap: 8px 32px;
-  padding-block: 20px;
+.offers li + li {
+  margin-top: 22px;
+  padding-top: 22px;
   border-top: 1px dotted var(--ink);
 }
-.row h3 {
-  font-size: var(--title);
-  font-weight: 700;
-  line-height: 1.2;
-  text-wrap: balance;
+.offers h3 {
+  font-size: var(--offer);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
+.offers p { margin-top: 8px; text-wrap: balance; }
+
 .when { font-variant-numeric: tabular-nums; }
 
 .keys { font-size: var(--small); }
@@ -488,9 +559,9 @@ kbd {
 
 /* ── Entries: rows that open ────────────────────────────────────────────── */
 
-.entries { border-bottom: 1px dotted var(--ink); }
+.entries { margin-top: -18px; }  /* the first row lines up with the title */
 
-.entry { border-top: 1px dotted var(--ink); }
+.entry + .entry { border-top: 1px dotted var(--ink); }
 
 .entry > summary {
   display: grid;
@@ -503,7 +574,9 @@ kbd {
   cursor: pointer;
 }
 .entry > summary::-webkit-details-marker { display: none; }
-.entry > summary:hover { background: var(--ink); color: var(--paper); }
+@media (hover: hover) {
+  .entry > summary:hover { background: var(--ink); color: var(--paper); }
+}
 .entry > summary:focus-visible { outline-offset: -2px; }
 
 .entry h3 { font-size: var(--title); }
@@ -511,8 +584,23 @@ kbd {
 
 /* Dated entries: the date leads, the role and its gist follow. */
 .entry-dated .when { grid-column: 1; grid-row: 1 / span 2; }
-.entry-dated h3 { grid-column: 2; grid-row: 1; }
+.entry-dated h3 { grid-column: 2; grid-row: 1; align-self: baseline; }
 .entry-dated .gist { grid-column: 2; grid-row: 2; }
+.entry .org { font-weight: 400; }
+
+/* The timeline: every bar is drawn on the same scale, so the roles step down
+   from today to the first one. */
+.timeline .when::before {
+  content: "";
+  display: block;
+  height: 10px;
+  margin: 8px 0 8px;
+  background:
+    linear-gradient(currentColor 0 0)
+      calc(var(--from) / (var(--now) - (var(--to) - var(--from))) * 100%) 0 /
+      calc((var(--to) - var(--from)) / var(--now) * 100%) 100% no-repeat,
+    radial-gradient(circle at 1px 1px, currentColor 0.8px, transparent 1px) 0 4px / 4px 2px repeat-x;
+}
 
 /* Named entries: the name and its area lead, the gist follows. The last row
    takes up any extra height, so a long gist never pushes the area down. */
@@ -552,17 +640,22 @@ kbd {
 .entry-body > * + h4 { margin-top: 28px; }
 .entry-body > h4 + * { margin-top: 10px; }
 
-.note { margin-top: 24px; font-size: var(--small); }
+.note { margin-top: 20px; font-size: var(--small); }
 
-/* The address, set like the motto: the one thing to take away. */
+/* The address, as wide as the page and as large as the motto: the one thing
+   to take away. Its 22 characters fill the line at 9.7% of its width. */
+#contact > .wrap { container-type: inline-size; }
 .mail {
-  margin-top: clamp(20px, 3vw, 32px);
-  font-size: clamp(1.375rem, 5.6vw, 2.875rem);
+  margin-top: clamp(28px, 5vw, 64px);
+  font-size: 7vw;
+  font-size: 9.7cqi;
   font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
-.mail a { text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+.mail a:not(.btn):not(.shot) { text-decoration-thickness: 0.04em; text-underline-offset: 0.17em; }
+.inverted.section { padding-bottom: 0; border-top: 0; }
 
 /* ── Hasher ─────────────────────────────────────────────────────────────── */
 
@@ -697,7 +790,7 @@ kbd {
   cursor: pointer;
 }
 .studio .fx-glyph { padding-inline: 4px; }
-.studio-formula {
+.studio .studio-formula {
   min-height: 36px;
   padding: 0 10px;
   border: 1px solid var(--ink);
@@ -706,7 +799,7 @@ kbd {
   color: var(--ink);
   font: 400 0.9375rem/1 var(--mono);
 }
-.studio-formula[aria-invalid="true"] { border-width: 2px; border-style: dashed; }
+.studio .studio-formula[aria-invalid="true"] { border-width: 2px; border-style: dashed; }
 .studio-input { position: relative; min-width: 0; }
 .studio-input .studio-formula { width: 100%; }
 
@@ -743,7 +836,7 @@ kbd {
   white-space: nowrap;
 }
 .studio-result strong { text-decoration: underline; text-underline-offset: 0.2em; }
-.studio-formula:read-only { border-style: dotted; }
+.studio .studio-formula:read-only { border-style: dotted; }
 .studio-foot {
   display: flex;
   flex-wrap: wrap;
@@ -917,13 +1010,13 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 
 .site-footer {
-  padding-block: 32px 48px;
-  border-top: 2px solid var(--ink);
+  padding-block: clamp(48px, 6vw, 88px) 32px;
   font-size: var(--small);
 }
 .site-footer .wrap {
   display: flex;
   flex-wrap: wrap;
+  align-items: end;
   justify-content: space-between;
   gap: 16px 40px;
 }
@@ -932,7 +1025,7 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   flex-wrap: wrap;
   gap: 6px 22px;
 }
-.site-footer .claim { flex-basis: 100%; max-width: 62ch; }
+.site-footer .claim { max-width: 46ch; }
 
 .linklike {
   padding: 0;
@@ -952,14 +1045,18 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
 /* ── Narrow screens ─────────────────────────────────────────────────────── */
 
 @media (max-width: 960px) {
-  .hero-grid,
   .section-grid { grid-template-columns: minmax(0, 1fr); }
   .section-head { position: static; }
-  .section-head .aside { max-width: 34em; }
+  .reading { display: none; }
+  .entries { margin-top: 0; }
+}
+
+@media (max-width: 800px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .portrait { order: -1; justify-self: center; margin-left: 0; }
 }
 
 @media (max-width: 640px) {
-  .row { grid-template-columns: minmax(0, 1fr); }
   .entry > summary { grid-template-columns: minmax(0, 1fr) 18px; column-gap: 16px; }
   .entry-dated .when,
   .entry-dated h3,
@@ -1030,7 +1127,6 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   .marker,
   .area,
   .entry-body,
-  .section-body > .intro,
   #contact,
   .site-footer { display: none !important; }
 
@@ -1039,12 +1135,16 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   body { line-height: 1.38; }
   .wrap { max-width: none; padding: 0; }
 
-  .hero { padding: 0 0 9pt; }
+  .poster { display: block; min-height: 0; padding-block: 0; }
   .byline { font-size: 13pt; }
   .byline + .print-only { margin-top: 3pt; font-size: var(--small); }
-  .motto { margin-top: 11pt; line-height: 1.04; letter-spacing: -0.02em; }
+  .motto { margin-top: 11pt; padding-bottom: 0; line-height: 1.04; letter-spacing: -0.02em; }
   .motto span + span { margin-top: 0.06em; }
-  .hero-grid { grid-template-columns: 5fr 3fr; gap: 16pt; margin-top: 11pt; }
+  .hero-grid { display: block; padding-block: 10pt 9pt; }
+  .lead .ledger { display: flex; flex-wrap: wrap; gap: 0 18pt; margin-top: 5pt; }
+  .ledger dt { flex: none; }
+  .ledger dt::after { content: ":"; min-width: 0; margin: 0 4pt 0 0; border: 0; transform: none; }
+  .ledger dd { max-width: none; }
   .lead p { max-width: none; font-size: var(--lead); line-height: 1.4; }
   .ledger > div { padding-block: 2pt; }
 
@@ -1053,9 +1153,19 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   .section-grid { display: block; }
   .section-head { position: static; }
   .section-head h2 { font-size: var(--section); letter-spacing: 0; }
-  .block { margin-top: 4pt; }
 
-  .row { gap: 2pt 12pt; padding-block: 4pt; }
+  .offers li,
+  .offers li + li {
+    display: grid;
+    grid-template-columns: var(--term) minmax(0, 1fr);
+    gap: 2pt 12pt;
+    margin: 0;
+    padding-block: 4pt;
+  }
+  .offers h3 { font-size: var(--title); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
+  .offers p { margin: 0; }
+  .entries { margin-top: 2pt; }
+  .timeline .when::before { display: none; }
   .entry > summary {
     grid-template-columns: var(--term) minmax(0, 1fr);
     gap: 1pt 12pt;
@@ -1066,7 +1176,7 @@ input.mono { font-family: var(--mono); font-size: 0.9375rem; }
   .entry-named .repo { grid-column: 1; grid-row: 2; font-size: var(--small); }
   .note { margin-top: 5pt; }
 
-  .row,
+  .offers li,
   .entry > summary,
   .ledger > div { break-inside: avoid; }
   h2, h3 { break-after: avoid; }

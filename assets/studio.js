@@ -121,7 +121,7 @@
         },
         Size: {
           type: 'Number',
-          default: 'Max(40, Min(108, App.Width * 0.073))',
+          default: 'Max(40, Min(144, App.Width * 0.073, App.Height * 0.14))',
           apply: (v) => { motto.style.fontSize = `${clampSize(v)}px`; },
           restore: () => { motto.style.fontSize = ''; },
           examples: ['72', 'Max(32, Min(72, App.Width * 0.05))'],
